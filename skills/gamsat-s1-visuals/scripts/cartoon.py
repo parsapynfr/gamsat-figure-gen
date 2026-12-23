@@ -1,6 +1,6 @@
 """Black-and-white editorial line-art cartoons from a scene spec (format: references/scene-spec.md).
 World coordinates of a panel: x 0–10, y 0–7.5, floor at y = 1."""
-import math, random, textwrap
+import math, textwrap
 import matplotlib
 import matplotlib.patches as mp
 import numpy as np
@@ -8,43 +8,22 @@ from matplotlib.backends.backend_agg import FigureCanvasAgg
 from matplotlib.figure import Figure
 from matplotlib.text import Text
 from PIL import Image
+from people import INK, LW, hatch, person, rng, shape, stroke
 
 matplotlib.rcParams["text.parse_math"] = False
 DPI = 200
-LW = 1.5
-INK = "black"
-_rng = random.Random(0)
 
 
-def _wob(xs, ys, amp=0.015):
-    """Slight hand-drawn wobble, sampled per segment so corners stay sharp."""
-    xs, ys = np.asarray(xs, float), np.asarray(ys, float)
-    if len(xs) < 2:
-        return xs, ys
-    px, py = [xs[0]], [ys[0]]
-    for (x0, y0), (x1, y1) in zip(zip(xs, ys), zip(xs[1:], ys[1:])):
-        L = math.hypot(x1 - x0, y1 - y0); k = max(2, int(L / 0.25))
-        t = np.linspace(0, 1, k + 1)[1:]
-        nx, ny = (-(y1 - y0) / L, (x1 - x0) / L) if L else (0, 0)
-        n = np.array([_rng.gauss(0, amp) for _ in t])
-        if len(n) >= 3:
-            n = np.convolve(n, np.ones(3) / 3, "same")
-        n[-1] = 0
-        px += list(x0 + (x1 - x0) * t + nx * n); py += list(y0 + (y1 - y0) * t + ny * n)
-    return np.array(px), np.array(py)
+def line(ax, xs, ys, lw=LW, zorder=4, color=INK):
+    stroke(ax, list(zip(xs, ys)), lw, color, smooth=False, z=zorder)
 
 
-def line(ax, xs, ys, lw=LW, **kw):
-    kw.setdefault("zorder", 4)
-    ax.plot(*_wob(xs, ys), color=INK, lw=lw, solid_capstyle="round", **kw)
-
-
-def circle(ax, x, y, r, fill="white", lw=LW, gid=None):
-    ax.add_patch(mp.Circle((x, y), r, fc=fill, ec=INK, lw=lw, zorder=3, gid=gid))
+def circle(ax, x, y, r, fill="white", lw=LW):
+    return shape(ax, [(x + r * math.cos(t), y + r * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 16, endpoint=False)], fill, lw, z=3)
 
 
 def rect(ax, x, y, w, h, fill="white", lw=LW, z=2):
-    ax.add_patch(mp.Rectangle((x, y), w, h, fc=fill, ec=INK, lw=lw, zorder=z))
+    return shape(ax, [(x, y), (x + w, y), (x + w, y + h), (x, y + h)], fill, lw, smooth=False, z=z)
 
 
 def label(ax, x, y, text, size=8):
@@ -67,66 +46,32 @@ def fit_text(ax, x, y_top, w, h, text, size=7.0):
             t.set_gid("overflow")
 
 
-def person(ax, x, pose="stand", facing="right", mood="neutral", s=1.0, wear=(), arm="down", y0=1.0, name=None):
-    """Returns the head position (for speech-bubble tails)."""
-    f = 1 if facing == "right" else -1
-    sit = pose == "sit"
-    hip = y0 + (0.9 if sit else 1.6) * s; neck = hip + 1.5 * s; head = neck + 0.42 * s
-    if sit:
-        line(ax, [x, x + f * 0.8 * s, x + f * 0.8 * s], [hip, hip, y0]); line(ax, [x, x + f * 0.65 * s, x + f * 0.65 * s], [hip, hip - 0.05, y0])
-    else:
-        line(ax, [x, x - 0.25 * s], [hip, y0]); line(ax, [x, x + 0.25 * s], [hip, y0])
-    line(ax, [x - 0.3 * s, x - 0.25 * s], [y0, y0], lw=2.5); line(ax, [x + 0.25 * s, x + 0.35 * s], [y0, y0], lw=2.5)
-    ax.add_patch(mp.Polygon([[x - 0.32 * s, hip], [x + 0.32 * s, hip], [x + 0.25 * s, neck], [x - 0.25 * s, neck]],
-                            closed=True, fc="black" if "dark coat" in wear else "white", ec=INK, lw=LW, zorder=3))
-    if "tie" in wear:
-        ax.add_patch(mp.Polygon([[x, neck - 0.05], [x - 0.06 * s, neck - 0.6 * s], [x, neck - 0.75 * s], [x + 0.06 * s, neck - 0.6 * s]], fc="black", ec=INK, lw=0.8, zorder=4))
-    sh = neck - 0.15 * s
-    if arm == "point":
-        line(ax, [x + f * 0.22 * s, x + f * 1.1 * s], [sh, sh + 0.35 * s])
-    elif arm == "up":
-        line(ax, [x + f * 0.22 * s, x + f * 0.5 * s, x + f * 0.55 * s], [sh, sh + 0.6 * s, sh + 1.1 * s])
-    elif arm == "hold":
-        line(ax, [x + f * 0.22 * s, x + f * 0.6 * s, x + f * 0.75 * s], [sh, sh - 0.6 * s, sh - 0.4 * s])
-    else:
-        line(ax, [x + f * 0.24 * s, x + f * 0.32 * s], [sh, hip - 0.1 * s])
-    line(ax, [x - f * 0.24 * s, x - f * 0.34 * s], [sh, hip - 0.1 * s])
-    circle(ax, x, head, 0.42 * s, gid="head")
-    ex = x + f * 0.13 * s
-    ax.plot([ex, ex + f * 0.13 * s], [head + 0.07 * s] * 2, "o", color=INK, ms=1.6 * s, zorder=5)
-    line(ax, [x + f * 0.4 * s, x + f * 0.5 * s, x + f * 0.38 * s], [head + 0.05 * s, head - 0.05 * s, head - 0.08 * s], lw=1.0)
-    mx = x + f * 0.2 * s; my = head - 0.2 * s
-    curve = {"smile": -0.06, "frown": 0.06, "worried": 0.04, "smug": -0.03, "neutral": 0.0}.get(mood, 0)
-    line(ax, [mx - 0.09 * s, mx, mx + 0.09 * s], [my, my + curve * s, my], lw=1.0)
-    if mood in ("worried", "frown"):
-        line(ax, [ex - 0.08 * s, ex + 0.08 * s], [head + 0.2 * s, head + 0.17 * s + (0.05 if mood == "worried" else -0.03) * s], lw=0.9)
-    if "glasses" in wear:
-        for dx in (0, 0.14):
-            ax.add_patch(mp.Circle((ex + f * dx * s, head + 0.07 * s), 0.07 * s, fill=False, ec=INK, lw=0.8, zorder=5))
-    if "hat" in wear:
-        rect(ax, x - 0.3 * s, head + 0.32 * s, 0.6 * s, 0.4 * s, fill="black", z=5); line(ax, [x - 0.5 * s, x + 0.5 * s], [head + 0.32 * s] * 2, lw=2)
-    if "long hair" in wear:
-        line(ax, [x - f * 0.1 * s, x - f * 0.45 * s, x - f * 0.5 * s], [head + 0.42 * s, head + 0.3 * s, head - 0.5 * s], lw=1.3)
-    if "bald" not in wear and "hat" not in wear and "long hair" not in wear:
-        line(ax, [x - 0.38 * s, x - 0.1 * s, x + 0.3 * s], [head + 0.12 * s, head + 0.42 * s, head + 0.32 * s], lw=1.3)
-    if "crown" in wear:
-        ax.add_patch(mp.Polygon([[x - 0.3 * s, head + 0.35 * s], [x - 0.3 * s, head + 0.75 * s], [x - 0.15 * s, head + 0.55 * s], [x, head + 0.8 * s],
-                                 [x + 0.15 * s, head + 0.55 * s], [x + 0.3 * s, head + 0.75 * s], [x + 0.3 * s, head + 0.35 * s]], fc="white", ec=INK, lw=1.1, zorder=5))
-    if name:
-        label(ax, x, hip - 0.6 * s if not sit else hip + 0.6 * s, name, 7)
-    return x, head + 0.45 * s
-
-
 def desk(ax, x, y=1, w=2.2, text=None):
-    rect(ax, x - w / 2, y + 1.0, w, 0.12, fill="white"); line(ax, [x - w / 2 + 0.1] * 2, [y, y + 1.0]); line(ax, [x + w / 2 - 0.1] * 2, [y, y + 1.0])
-    rect(ax, x + 0.1, y + 0.2, w / 2 - 0.3, 0.8)
+    l, r = x - w / 2, x + w / 2
+    hatch(ax, [(l, y - 0.25), (r + 0.3, y - 0.25), (r + 0.1, y + 0.02), (l + 0.1, y + 0.02)], 8, 0.09, 0.7)
+    front = rect(ax, l + 0.12, y, w - 0.24, 1.0)
+    hatch(ax, [(l + 0.12, y), (l + 0.12, y + 1), (l + 0.5, y + 1), (l + 0.3, y)], 60, 0.13)
+    for k in (0.12, 0.54):
+        rect(ax, r - 0.95, y + k, 0.7, 0.36, lw=1.0); stroke(ax, [(r - 0.7, y + k + 0.2), (r - 0.5, y + k + 0.2)], 1.4)
+    shape(ax, [(l, y + 1.0), (r, y + 1.0), (r - 0.18, y + 1.3), (l + 0.18, y + 1.3)], smooth=False)
+    rect(ax, l, y + 0.9, w, 0.12)
     if text:
-        label(ax, x, y + 1.3, text, 7)
+        label(ax, x, y + 0.5, text, 7)
 
 
 def chair(ax, x, y=1, facing="right"):
     f = 1 if facing == "right" else -1
-    line(ax, [x - f * 0.35, x - f * 0.35, x + f * 0.35, x + f * 0.35], [y + 1.6, y + 0.85, y + 0.85, y]); line(ax, [x - f * 0.35] * 2, [y + 0.85, y])
+    X = lambda *pts: [(x + f * a, y + b) for a, b in pts]
+    for a in (-0.42, 0.42):
+        stroke(ax, X((a, 0.8), (a * 1.08, 0)), 2.2, smooth=False); stroke(ax, X((a * 0.6, 0.8), (a * 0.62, 0.12)), 1.4, smooth=False)
+    shape(ax, X((-0.5, 0.75), (0.52, 0.75), (0.56, 0.9), (-0.5, 0.92)))
+    shape(ax, X((-0.44, 0.9), (-0.62, 1.7), (-0.66, 2.2), (-0.5, 2.24), (-0.44, 1.7), (-0.3, 0.92)))
+
+
+def eye_chart(ax, x, y=4.2):
+    rect(ax, x - 0.6, y, 1.2, 1.9)
+    for text, dy, size in (("E", 1.5, 12), ("F P", 0.98, 8), ("T O Z", 0.6, 6), ("L P E D", 0.3, 4.5)):
+        label(ax, x, y + dy, text, size)
 
 
 def door(ax, x, y=1, text=None):
@@ -265,7 +210,20 @@ def arrow(ax, x, y, dx, dy, text=None):
 
 OBJECTS = {"desk": desk, "chair": chair, "door": door, "sign": sign, "window": window, "podium": podium, "ladder": ladder,
            "scales": scales, "money_bag": money_bag, "globe": globe, "screen": screen, "building": building, "tree": tree,
-           "cliff": cliff, "bed": bed, "box": box, "newspaper": newspaper, "plant": plant, "crowd": crowd, "arrow": arrow}
+           "cliff": cliff, "bed": bed, "box": box, "newspaper": newspaper, "plant": plant, "crowd": crowd, "arrow": arrow, "eye_chart": eye_chart}
+
+
+def clinic(ax):
+    stroke(ax, [(0.1, 1.95), (9.9, 1.95)], 0.7, smooth=False); stroke(ax, [(0.1, 1.8), (9.9, 1.8)], 0.7, smooth=False)
+    rect(ax, 8.2, 1.35, 1.45, 4.4, lw=0.9); rect(ax, 8.33, 1.35, 1.19, 4.27, lw=0.7); circle(ax, 8.5, 3.4, 0.07, lw=0.8)
+    stroke(ax, [(0.1, 6.5), (2.6, 6.5)], 1.0, smooth=False)
+    folds = [(0.15, 6.5), (0.12, 1.5), (0.5, 1.35), (0.85, 1.5), (1.2, 1.35), (1.55, 1.5), (1.9, 1.38), (2.0, 6.5)]
+    shape(ax, folds, w=0.8, smooth=False)
+    for k in range(6):
+        stroke(ax, [(0.42 + 0.27 * k, 6.45), (0.38 + 0.28 * k, 4), (0.44 + 0.27 * k, 1.6)], 0.7)
+
+
+SETTINGS = {"clinic": clinic}
 
 
 def bubble(ax, head, text, pos=None):
@@ -281,22 +239,38 @@ def bubble(ax, head, text, pos=None):
     ax.text(bx, by, "\n".join(lines), ha="center", va="center", fontsize=7.5, family="DejaVu Sans", fontweight="bold", zorder=9, linespacing=1.1, gid="speech")
 
 
+def _layer(ax, base, draw, *args, **kw):
+    """Run draw and keep everything it adds in one layer, so a whole element is in front of or behind another."""
+    old = set(ax.get_children())
+    out = draw(ax, *args, **kw)
+    for a in ax.get_children():
+        if a not in old:
+            a.set_zorder(base + a.get_zorder() / 100)
+    return out
+
+
 def draw_panel(ax, panel, border=True):
     ax.set_xticks([]); ax.set_yticks([])
     ax.set_xlim(0, 10); ax.set_ylim(0, 7.5); ax.set_aspect("equal"); ax.axis("off")
+    rng.seed("panel")
     if border:
-        line(ax, [0.05, 9.95, 9.95, 0.05, 0.05], [0.05, 0.05, 7.45, 7.45, 0.05], lw=1.2)
+        _layer(ax, 100, line, [0.05, 9.95, 9.95, 0.05, 0.05], [0.05, 0.05, 7.45, 7.45, 0.05], lw=1.2)
+    if panel.get("setting", "none") != "none":
+        _layer(ax, 1, SETTINGS[panel["setting"]])
     if panel.get("floor", True):
-        line(ax, [0.05, 9.95], [1, 1], lw=1.0)
+        _layer(ax, 0, line, [0.05, 9.95], [1.35 if panel.get("setting", "none") != "none" else 1] * 2, lw=1.0)
     heads = []
-    for el in panel.get("elements", []):
+    for i, el in enumerate(panel.get("elements", [])):
         el = dict(el); kind = el.pop("kind")
         if kind == "person":
-            x = el.pop("x"); heads.append(person(ax, x, **el))
+            el.setdefault("look", len(heads))
+            rng.seed(f"person {el['look']}")  # the same person is drawn the same way in every panel
+            heads.append(_layer(ax, 10 + i, person, **el))
         else:
-            OBJECTS[kind](ax, **el)
+            rng.seed(kind)
+            _layer(ax, 80 if kind == "podium" else 10 + i, OBJECTS[kind], **el)
     for b in panel.get("bubbles", []):
-        bubble(ax, heads[b["speaker"]], b["text"], tuple(b["pos"]) if b.get("pos") else None)
+        _layer(ax, 90, bubble, heads[b["speaker"]], b["text"], tuple(b["pos"]) if b.get("pos") else None)
     if panel.get("signature"):
         ax.text(9.6, 0.35, panel["signature"], ha="right", va="center", fontsize=7, style="italic", family="DejaVu Serif", rotation=8)
 
