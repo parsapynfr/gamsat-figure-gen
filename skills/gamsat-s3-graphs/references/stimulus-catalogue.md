@@ -47,6 +47,8 @@ Tests: apply rule, count/compare features, predict product from a given reaction
 **FL / AN flow, pathway, compartment diagram** — 5–10 labelled boxes or compartments, arrows with + / – signs for
 stimulation/inhibition, a legend for arrow styles. Tests: trace consequences through the network ("shortest route"),
 predict the effect of blocking a step, identify negative feedback.
+Versions: hormone axis with two negative loops, signalling cascade (inhibitor of an inhibitor), positive feedback with a
+brake, food web (trophic cascade, competition, energy transfer), branched enzyme pathway with end-product inhibition.
 
 **LM multi-series line graph** — 2–4 series from one model with one varied parameter (temperature, pH, species),
 realistic noise if measured, series labelled directly or in a boxed legend, curves that cross or converge so the reader
@@ -73,6 +75,8 @@ text. Tests: compare groups, judge whether a difference exceeds the error, evalu
 power law). Tests: read values across decades, doubling time, exponent from slope, spot the log scale.
 
 **NO rule / notation system** — a novel notation, code or rule set defined by worked examples in the stimulus. Tests: apply the rule forwards and backwards, find the case the rule does not cover.
+Versions: branched-alkane code, DNA restriction maps (linear and circular), electron shells with changed quantum rules,
+fatty-acid code (hydrogens, ω number, iodine added, chain lengthening).
 
 **CI circuit** — cells, resistors, lamps, switches, meters drawn with standard symbols; values in Ω, V, A.
 Tests: series/parallel combination, current division, what changes when a switch closes.
@@ -85,9 +89,13 @@ the two quantities at one x.
 
 **PD phase diagram** — P–T diagram with solid/liquid/gas regions, triple and critical points labelled with values.
 Tests: phase at given conditions, effect of pressure change, sublimation vs melting.
+Versions: P–T diagram, heating curve (latent heat, specific heat), two-component melting diagram (first solid,
+composition of the liquid, lever rule).
 
 **PE pedigree** — 3 generations, squares/circles, shading for affected, roman numerals for generations, numbers for
 individuals. Tests: mode of inheritance, probability for a named individual, carrier status.
+Versions: autosomal, X-linked (each recessive or dominant), Y-linked, mitochondrial. The family is simulated until it
+rules out the wrong options.
 
 **EP energy profile** — energy vs reaction coordinate with reactant, transition state(s), intermediate, product levels
 and values. Tests: Ea forward/reverse, ΔH sign, rate-determining step, catalyst effect.
@@ -106,3 +114,6 @@ indicator choice.
 and without inhibitor. Tests: Vmax and Km from intercepts, inhibitor type from intercept changes.
 
 **PU Punnett square** — 2×2 or 4×4 grid with gametes on the margins. Tests: ratios, probability, linked vs independent.
+Versions: complete and incomplete dominance, multiple alleles (codominance), X-linked, lethal allele, sex-influenced,
+imprinting, incomplete penetrance, independent assortment, linkage, recessive and dominant epistasis, complementary genes,
+duplicate genes, polygenic.

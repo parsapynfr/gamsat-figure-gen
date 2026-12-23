@@ -1,9 +1,12 @@
 """Tests for both skills. Usage: python tests/test_skills.py [SEEDS] [FIRST_SEED]   (default: 2 seeds from 0; needs RDKit)
 
 Renders every Section 3 type in both styles, runs its self-check, looks for options too close to tell apart, recomputes a
-sample of keys with formulas independent of the generators, then renders the Section 1 example specs and some broken ones.
+sample of keys independently of the generators (s3_keys.py: the types with versions, over many seeds), then renders the
+Section 1 example specs and some broken ones.
 """
-import contextlib, datetime, glob, importlib, io, itertools, json, math, os, re, subprocess, sys, tempfile
+import contextlib, dataclasses, datetime, glob, importlib, io, itertools, json, math, os, re, subprocess, sys, tempfile
+
+import s3_keys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SEEDS = int(sys.argv[1]) if len(sys.argv) > 1 else 2
@@ -54,29 +57,55 @@ def independent_keys(u):
         i = min(range(len(d["Vb"])), key=lambda i: abs(d["Vb"][i] - half))
         steepest = max(range(20, len(d["Vb"])), key=lambda i: d["pH"][i] - d["pH"][i - 1])
         return [(1, d["Cb"] * d["Vb"][steepest] / d["Va"]), (2, d["pH"][i])]
-    if u["type"] == "pedigree":
-        people = d["pedigree"]
-        parents = lambda k: people[k][3]
-        recessive = not parents("I-1") and not parents("I-2") and people["II-2"][3]
-        return [(1, "recessive." if recessive else "dominant."), (2, 2 / 3 if recessive else 1 / 2)]
     return []
+
+
+def compare(selfcheck, u, answers, where):
+    for i, value in answers:
+        q = u["questions"][i - 1]
+        nearest = value if isinstance(value, str) else min(q["options"], key=lambda o: abs(selfcheck.number(o) - value))
+        expect(nearest == key(q), f"{where} Q{i}: key {key(q)}, independently {value}")
+
+
+def many_versions(make_unit, selfcheck, versions, tmp):
+    """Many seeds of each version without drawing the figures, checked against s3_keys; then one set must not repeat a version."""
+    drawn = make_unit.s3_genetics, make_unit.s3_systems; save = drawn[0].save
+    for module in drawn:
+        module.save = lambda *a, **k: []
+    for (t, variant), seed in itertools.product(versions, range(FIRST * 100, FIRST * 100 + 12)):
+        where = f"{t} {variant} seed {seed}"
+        u = json.loads(json.dumps(dataclasses.asdict(make_unit.make(t, seed, os.path.join(tmp, "keys"), "cbt", variant=variant)), default=float))
+        given = [q["stem"] for q in u["questions"]] + [u["text"]]
+        expect(t != "pedigree" or not any(key(u["questions"][0]) in s for s in given), f"{where}: a question gives away the answer to Q1")
+        for i, q in enumerate(u["questions"], 1):
+            expect(not (q["recompute"] and selfcheck.check_key(q, u["data"])), f"{where} Q{i}: recompute")
+            expect("robability" not in q["stem"] or q["key_value"] is None or all(0 <= selfcheck.number(o) <= 1 for o in q["options"]), f"{where} Q{i}: not a probability {q['options']}")
+        try:
+            compare(selfcheck, u, s3_keys.answers(u, variant), where)
+        except AssertionError as e:
+            expect(False, f"{where}: {e}")
+    for module in drawn:
+        module.save = save
+    out = os.path.join(tmp, "one_set")
+    subprocess.run([sys.executable, make_unit.__file__, "--type", "pedigree", "--n", "6", "--seed", str(FIRST), "--out", out], check=True, capture_output=True)
+    modes = [json.load(open(p, encoding="utf-8"))["data"]["mode"] for p in glob.glob(os.path.join(out, "*", "unit.json"))]
+    expect(len(set(modes)) == 6, f"a set repeated a version: {sorted(modes)}")
 
 
 def section3(tmp):
     make_unit, selfcheck, present = load("gamsat-s3-graphs", "make_unit", "selfcheck", "present")
-    for t, style, seed in itertools.product(make_unit.WEIGHTS, ("cbt", "print"), range(FIRST, FIRST + SEEDS)):
-        where, d = f"{t} {style} seed {seed}", os.path.join(tmp, f"{t}_{style}_{seed}")
-        make_unit.make(t, seed, d, style)
+    versions = [(t, v) for t in make_unit.WEIGHTS for v in make_unit.VARIANTS.get(t, [None])]
+    for (t, variant), style, seed in itertools.product(versions, ("cbt", "print"), range(FIRST, FIRST + SEEDS)):
+        where, d = f"{t} {variant or ''} {style} seed {seed}", os.path.join(tmp, f"{variant or t}_{style}_{seed}")
+        make_unit.make(t, seed, d, style, variant=variant)
         u, fails, _ = selfcheck.check_unit(d)
         expect(not fails, f"{where}: {fails}")
         for i, q in enumerate(u["questions"], 1):
             if q["key_value"] is not None:
                 values = sorted(map(selfcheck.number, q["options"]))
                 expect(all(b - a >= 0.075 * max(abs(a), abs(b)) for a, b in zip(values, values[1:])), f"{where} Q{i}: options too close {q['options']}")
-        for i, value in independent_keys(u):
-            q = u["questions"][i - 1]
-            nearest = value if isinstance(value, str) else min(q["options"], key=lambda o: abs(selfcheck.number(o) - value))
-            expect(nearest == key(q), f"{where} Q{i}: key {key(q)}, independently {value}")
+        compare(selfcheck, u, independent_keys(u), where)
+    many_versions(make_unit, selfcheck, [v for v in versions if v[1]], tmp)
     work, out = os.path.join(tmp, "graph_options_cbt_%d" % FIRST), os.path.join(tmp, "shown")
     open(os.path.join(work, "stale.png"), "w").close()
     with contextlib.redirect_stdout(io.StringIO()):

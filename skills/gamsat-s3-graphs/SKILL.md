@@ -24,10 +24,14 @@ wants structure questions.
 
 1. **Generate.** Default: one unit of a random type (weighted like the real exam), on-screen look, about 3 questions.
    Honour any request for a type, topic, number of units or the older paper look (`--style print`). In a set, aim for
-   about 40 % biology, 40 % chemistry, 20 % physics.
+   about 40 % biology, 40 % chemistry, 20 % physics. Some types have versions that test different concepts, such as 15
+   modes of inheritance for `punnett`: use `--variant` when the user names a concept. Otherwise leave it out, and a set
+   uses every version once before any repeats. Across separate runs, pick versions the user has not had yet. For
+   `pedigree` the version is the answer to its first question, so choose one only if the user asked for it.
 
        python $SKILL_DIR/scripts/make_unit.py --out $WORK/u1                     # or: --type titration
-       python $SKILL_DIR/scripts/make_unit.py --n 5 --out $WORK/set1             # --list shows the types
+       python $SKILL_DIR/scripts/make_unit.py --n 5 --out $WORK/set1             # --list shows types and versions
+       python $SKILL_DIR/scripts/make_unit.py --type punnett --variant recessive_epistasis --out $WORK/u2
 
    Use a new `$WORK` subfolder each time. It gets the figure PNG(s), `unit.md` (stimulus and questions), and
    `answers.md` and `unit.json`, which hold the key.
