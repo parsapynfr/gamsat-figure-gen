@@ -52,7 +52,7 @@ emptiness is the point. **Add on purpose** anything a question will rest on (a c
 | `pose` | stand, sit, slump (seated and hunched), lean (standing, bent forward), walk |
 | `arm`, `arm2` | down, point, up, hold, crossed, hips, head (hand to the face), reach (hand on a desk when sitting or leaning). `arm2` is the arm further from the reader |
 | `facing` | right, left |
-| `wear` | list of: tie, glasses, hat, cap, crown, beard, bald, long hair, dark coat, white coat, apron, dress |
+| `wear` | list of: tie, glasses, hat, cap, crown, beard, bald, long hair, dark coat, white coat, apron, dress. A hat or cap hides the brows, so avoid it when a question rests on the face |
 | `look` | which person it is, see below. Default: 0 for the first person listed in the panel, 1 for the second, … |
 | `s`, `y0`, `name` | size 1 · height of the feet 1 · label on the body |
 

@@ -354,7 +354,8 @@ def person(ax, x, pose="stand", facing="right", mood="neutral", s=1.0, wear=(), 
     def limb(a, elbow, wrist, angle=None, hand="open", flip=1):
         if angle is None:
             angle = math.degrees(math.atan2(wrist[1] - elbow[1], wrist[0] - elbow[0]))
-        _hand(ax, B, wrist, angle, hand, .9 * w, flip)
+        if hand:
+            _hand(ax, B, wrist, angle, hand, .9 * w, flip)
         o = tube(ax, B((a[0], a[1] + .06), ((a[0] + elbow[0]) / 2, (a[1] + elbow[1]) / 2), elbow, ((wrist[0] + elbow[0]) / 2, (wrist[1] + elbow[1]) / 2), wrist),
                  [.36 * s, .32 * s, .29 * s, .25 * s, .22 * s], top, w)
         if print_ == "hatch": _pattern(ax, o, print_, s, w)
@@ -420,8 +421,6 @@ def person(ax, x, pose="stand", facing="right", mood="neutral", s=1.0, wear=(), 
                      (hip[0] - .2, hip[1] - (.5 if not sit else 0)), (hip[0] - .2, hip[1] - (.5 if not sit else 0)), (hip[0] - .22, hip[1] + .3), (sh[0] + .0, sh[1] - .42)), w=w)
         stroke(ax, B((sh[0] + .02, sh[1] - .42), (sh[0] - .06, sh[1])), w); stroke(ax, B((sh[0] + .38, sh[1] - .42), (sh[0] + .34, sh[1])), w)
         shape(ax, B((hip[0] + .02, hip[1] + .22), (hip[0] + .36, hip[1] + .22), (hip[0] + .34, hip[1] - .04), (hip[0] + .04, hip[1] - .04)), w=.8 * w, smooth=False)
-    if arm == "crossed":
-        limb((sh[0] + .36 * wide, sh[1] - .24), (sh[0] + .5 * wide + belly * .5, sh[1] - .74), (sh[0] + .02, sh[1] - .6))
     covered = any(k in wear for k in ("hat", "cap"))
     _hair_behind(ax, F, "none" if covered and hair == "bun" else hair, w)
     _face(ax, F, m, lk, wear, w)
@@ -431,7 +430,11 @@ def person(ax, x, pose="stand", facing="right", mood="neutral", s=1.0, wear=(), 
         shape(ax, F((-.5, -.12), (-.94, -.3), (-1.02, .3), (-.8, .66), (-.4, .6), (-.38, .1)), INK if hair != "side" else "white", w=w)
     _headwear(ax, F, wear, w)
     if arm == "crossed":
-        limb((sh[0] - .2 * wide, sh[1] - .2), (sh[0] - .26 * wide, sh[1] - .82), (sh[0] + .4, sh[1] - .56), 22)
+        far, crook = (sh[0] + .36 * wide, sh[1] - .24), (sh[0] + .52 * wide + belly * .6, sh[1] - .78)
+        limb(far, crook, (sh[0] - .1, sh[1] - .56), hand=None)
+        limb((sh[0] - .24 * wide, sh[1] - .2), (sh[0] - .34 * wide, sh[1] - .86), (crook[0] - .1, crook[1] + .06), hand=None)
+        tube(ax, B((far[0], far[1] + .06), ((far[0] + crook[0]) / 2 + .02, (far[1] + crook[1]) / 2), crook), [.34 * s, .33 * s, .3 * s], top, w)  # the near hand is tucked in here
+        _hand(ax, B, (sh[0] - .04, sh[1] - .5), 172, "rest", .9 * w, -1)
     else:
         arm_(arm, True)
     if name:

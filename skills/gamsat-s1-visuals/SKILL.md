@@ -71,4 +71,5 @@ Use `python3` if `python` is not found. The scripts need numpy, matplotlib and P
 - **No code execution:** draw the cartoon as SVG: black 1.5 px strokes, `stroke-linecap="round"`, white fills, simple
   figures with clear postures and faces, labels in bold capitals, italic serif caption below in single quotes.
 
-All material is original. Never reproduce questions, passages or cartoons from ACER or any other publisher.
+Questions, passages and drawings are original. The only pictures reused are the bundled public-domain cartoons and the
+user's own upload. Never reproduce anything from ACER or another publisher.
