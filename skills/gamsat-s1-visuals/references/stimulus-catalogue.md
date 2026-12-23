@@ -41,7 +41,7 @@ the scheme, trace an effect, find what the model omits.
 rule, find the plan that matches, detect the case that breaks the rule. The script has no drawing for this: put the rules
 in `passage` and the system in `table`.
 
-**IM image** — questions on purpose, audience and what is implied. Public-domain images only
-(`public-domain-sources.md`).
+**IM image** — a real cartoon from the bundled library: questions on posture, expression, placement and background
+detail, and on what is implied. Public-domain images only (`public-domain-sources.md`).
 
 Spread a set across at least four themes and avoid repeating one within five units.

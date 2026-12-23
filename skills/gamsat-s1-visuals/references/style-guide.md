@@ -37,10 +37,15 @@ Rules marked ✔ are checked by `scripts/selfcheck.py`.
   - Interpretation item: say the cartoon can be read in several ways, list comments I–IV, and ask which are plausible.
     Options combine them: `I only` / `II and III only` / …
   - Cartoon with a quotation: ask how the author's statement and the speaker's statement differ in tone or stance.
+  - Visual detail: the answer must be visible in the picture, and the caption alone must not give it away.
+    - posture: `The way the seated man is sitting suggests that he feels`
+    - expression: `The look on the visitor's face is best described as`
+    - placement: `Drawing the clerk apart from the others has the effect of`
+    - background object: `The clock on the wall is included mainly to suggest that`
   - Charts: `Which one of the following is most probably true?`
 - **Options:** four, short, grammatically parallel, completing the stem.
-- **Question mix for a cartoon set:** main point 25 %, irony/humour 20 %, tone/attitude 15 %, symbol 15 %,
-  cartoonist's view 15 %, compare 10 % (when the format allows).
+- **Question mix for a cartoon set:** main point 20 %, irony/humour 20 %, visual detail 15 %, tone/attitude 15 %,
+  symbol 10 %, cartoonist's view 10 %, compare 10 % (when the format allows). A real cartoon gets at least one visual detail.
 - **Distractor patterns** (name the one each wrong option uses):
   - literal reading: takes the caption at face value
   - right topic, wrong attitude: approving where the cartoon mocks

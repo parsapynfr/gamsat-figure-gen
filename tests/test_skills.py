@@ -3,7 +3,7 @@
 Renders every Section 3 type in both styles, runs its self-check, looks for options too close to tell apart, recomputes a
 sample of keys with formulas independent of the generators, then renders the Section 1 example specs and some broken ones.
 """
-import contextlib, glob, importlib, io, itertools, json, math, os, re, subprocess, sys, tempfile
+import contextlib, datetime, glob, importlib, io, itertools, json, math, os, re, subprocess, sys, tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SEEDS = int(sys.argv[1]) if len(sys.argv) > 1 else 2
@@ -96,6 +96,24 @@ def section1(tmp):
     column = {c: {city: v[i] for city, v in ratings.items()} for i, c in enumerate(spec["chart"]["categories"])}
     expect(key(questions[0]).rstrip(".") == max(ratings, key=lambda c: column["affordability"][c] + column["green space"][c]), "radar Q1 key")
     expect(max(column["culture"], key=column["culture"].get) == min(column["affordability"], key=column["affordability"].get) == "Ardley", "radar Q2 key")
+    library, held = make_unit.library(), set(os.listdir(make_unit.LIBRARY)) - {"index.json"}
+    expect(12 <= len(library) <= 20 and held == {e["file"] for e in library.values()}, f"library files and index differ: {held ^ {e['file'] for e in library.values()}}")
+    with open(os.path.join(ROOT, "skills", "gamsat-s1-visuals", "references", "public-domain-sources.md"), encoding="utf-8") as f:
+        expect(re.findall(r"^\| `([\w-]+)`", f.read(), re.M) == list(library), "the library table must list every id")
+    for name, e in library.items():
+        empty = [k for k in ("file", "artist", "died", "died_source", "title", "publication", "date", "source_url", "rights", "credit", "themes") if not e.get(k)]
+        expect(not empty and {"caption", "context"} <= set(e) and 4 <= len(e["details"]) <= 8, f"library {name}: incomplete {empty}")
+        expect(not {"questions", "answer"} & set(e), f"library {name}: no questions or keys in the index")
+        expect(int(e["date"][-4:]) < 1929 and e["died"] < datetime.date.today().year - 70, f"library {name}: rights rule")
+        with make_unit.Image.open(os.path.join(make_unit.LIBRARY, e["file"])) as im:
+            expect(im.mode == "L" and im.format == "JPEG" and 500 <= max(im.size) <= 1000, f"library {name}: {im.mode} {im.format} {im.size}")
+        d = os.path.join(tmp, "library_" + name)
+        make_unit.build({"format": "IM", "questions": questions, "image": {"library": name}}, d)
+        with open(os.path.join(d, "unit.md"), encoding="utf-8") as f:
+            text = f.read()
+        expect(not selfcheck.check(d)[1] and all(line in text for line in [e["credit"], e["context"], *e["caption"].splitlines()]), f"library {name}: unit incomplete {selfcheck.check(d)[1]}")
+    own = {"path": os.path.join(make_unit.LIBRARY, e["file"]), "credit": "Own picture"}
+    make_unit.build({"format": "IM", "questions": questions, "image": own}, os.path.join(tmp, "own"))
     person = {"kind": "person", "x": 5}
     cartoon = lambda elements, *bubbles: {"format": "K1", "questions": questions, "cartoons": [{"panels": [{"elements": elements, "bubbles": list(bubbles)}]}]}
     chart = lambda kind, n, **kw: {"format": "SG", "questions": questions, "chart": {
@@ -132,7 +150,7 @@ def section1(tmp):
     for message, spec in flagged.items():
         issues = make_unit.build(spec, os.path.join(tmp, "flagged"))
         expect(any(message in i for i in issues), f"expected '{message}', got {issues}")
-    broken = {"unknown mood 'smugg'": cartoon([{**person, "mood": "smugg"}]), "unknown wear": cartoon([{**person, "wear": ["cape"]}]), "clock time": cartoon([{"kind": "clock", "x": 2, "time": "noon"}]),
+    broken = {"unknown mood 'smugg'": cartoon([{**person, "mood": "smugg"}]), "unknown wear": cartoon([{**person, "wear": ["cape"]}]), "unknown library id": {"format": "IM", "questions": questions, "image": {"library": "mona-lisa"}}, "clock time": cartoon([{"kind": "clock", "x": 2, "time": "noon"}]),
               "unknown setting": {**cartoon([person]), "cartoons": [{"panels": [{"setting": "moon", "elements": [person]}]}]}, "unknown kind": cartoon([{"kind": "dragon", "x": 1}]), "speaker": cartoon([person], {"speaker": 2, "text": "hi"}),
               "arrow needs dy": cartoon([{"kind": "arrow", "x": 1, "y": 2, "dx": 1}]), "no parameter": cartoon([{"kind": "desk", "x": 1, "colour": "red"}]), "axes must be": {**chart("quadrant", 1), "chart": {"kind": "quadrant", "caption": "F", "axes": ["a", "b", "c"]}}, "at most 4": chart("bar", 5, ylabel="h"), "missing": {"format": "K1"}}
     env = {k: v for k, v in os.environ.items() if k != "PYTHONUTF8"} | {"PYTHONIOENCODING": "cp1252"}

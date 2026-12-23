@@ -1,0 +1,500 @@
+[
+ {
+  "id": "waiting-room",
+  "file": "waiting-room.jpg",
+  "artist": "George du Maurier",
+  "died": 1896,
+  "died_source": "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Du_Maurier,_George_Louis_Palmella_Busson",
+  "title": "Ladies of Fashion and Their Doctors",
+  "publication": "English Society (New York: Harper & Brothers)",
+  "date": "1897",
+  "source_url": "https://www.gutenberg.org/ebooks/38111",
+  "rights": "Public domain: published before 1929, and the artist died in 1896, more than 70 years ago.",
+  "credit": "George du Maurier, “Ladies of Fashion and Their Doctors”, English Society (New York: Harper & Brothers), 1897. Public domain.",
+  "caption": "FAIR PATIENT (just ushered in): What, you here, Lizzie? Why, ain't you well?\nSECOND PATIENT: Perfectly, thanks! But what's the matter with you, dear?\nFIRST PATIENT: Oh, nothing whatever! I'm as right as possible, dearest!",
+  "context": "The scene is the waiting-room of a fashionable London physician in the late nineteenth century.",
+  "themes": [
+   "medicine",
+   "manners",
+   "class"
+  ],
+  "details": [
+   "Two women in hats and furs shake hands; one stands and stoops slightly, the other sits",
+   "The seated woman has an open book or magazine on her lap",
+   "Both faces are calm; neither woman looks ill",
+   "Potted plants, flowers, a patterned sofa and heavy curtains furnish the room",
+   "A goldfish bowl stands on an ornate small table at the right",
+   "An empty chair stands at the far left",
+   "No doctor, nurse or medical equipment is in view"
+  ]
+ },
+ {
+  "id": "common-room",
+  "file": "common-room.jpg",
+  "artist": "George du Maurier",
+  "died": 1896,
+  "died_source": "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Du_Maurier,_George_Louis_Palmella_Busson",
+  "title": "A Sleepy Hollow in the Old Country",
+  "publication": "English Society (New York: Harper & Brothers)",
+  "date": "1897",
+  "source_url": "https://www.gutenberg.org/ebooks/38111",
+  "rights": "Public domain: published before 1929, and the artist died in 1896, more than 70 years ago.",
+  "credit": "George du Maurier, “A Sleepy Hollow in the Old Country”, English Society (New York: Harper & Brothers), 1897. Public domain.",
+  "caption": "FIRST TUTOR (waking up, and languidly helping himself to his modest glass of claret): Ah! I like a little sleep after dinner. It makes one ready for one's wine!\nSECOND TUTOR: Well, I like a little sleep before dinner best!\nTHE MASTER: Pooh! Talk to me of the after-breakfast sleep in term-time! That's what I enjoy!",
+  "context": "The scene is the common room of an invented college, St. Morpheus, Oxbridge. In Greek myth Morpheus is a god of dreams.",
+  "themes": [
+   "education",
+   "work"
+  ],
+  "details": [
+   "Three older men sit round a table, all in loose academic gowns",
+   "The man on the right leans back with his legs crossed and one hand on a decanter",
+   "The bald man behind the table rests his face against his clasped hands",
+   "The man on the left sits with his hands together in his lap",
+   "Two decanters, wine glasses and plates are on the table",
+   "Large decorated plates and a vase of foliage stand behind them",
+   "No books or papers are in view"
+  ]
+ },
+ {
+  "id": "guest-of-honour",
+  "file": "guest-of-honour.jpg",
+  "artist": "George du Maurier",
+  "died": 1896,
+  "died_source": "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Du_Maurier,_George_Louis_Palmella_Busson",
+  "title": "A Claim to Social Precedence",
+  "publication": "English Society (New York: Harper & Brothers)",
+  "date": "1897",
+  "source_url": "https://www.gutenberg.org/ebooks/38111",
+  "rights": "Public domain: published before 1929, and the artist died in 1896, more than 70 years ago.",
+  "credit": "George du Maurier, “A Claim to Social Precedence”, English Society (New York: Harper & Brothers), 1897. Public domain.",
+  "caption": "HOSTESS: You must give your arm to Miss Malecho, William, and put her on your right, and make yourself as agreeable as you possibly can!\nHOST: Why, she's a person of no consequence whatever!\nHOSTESS: Oh, yes, she is! She's very ill-natured, and tells the most horrid lies about people if they don't pay her the very greatest attention!",
+  "context": "At a formal dinner of the period, the host led in the most important woman and seated her on his right.",
+  "themes": [
+   "manners",
+   "class",
+   "power"
+  ],
+  "details": [
+   "A woman stands close to a tall man and looks up at his face",
+   "The man looks down, not at her, with one hand out of sight",
+   "The two stand apart from the other guests, at the left",
+   "In the centre a seated woman with an upright feather in her hair holds an eyeglass on a handle",
+   "Guests in evening dress sit and talk in groups; some hold fans",
+   "Framed portraits hang on patterned wallpaper"
+  ]
+ },
+ {
+  "id": "wrong-side-up",
+  "file": "wrong-side-up.jpg",
+  "artist": "George du Maurier",
+  "died": 1896,
+  "died_source": "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Du_Maurier,_George_Louis_Palmella_Busson",
+  "title": "Equal to the Occasion",
+  "publication": "English Society (New York: Harper & Brothers)",
+  "date": "1897",
+  "source_url": "https://www.gutenberg.org/ebooks/38111",
+  "rights": "Public domain: published before 1929, and the artist died in 1896, more than 70 years ago.",
+  "credit": "George du Maurier, “Equal to the Occasion”, English Society (New York: Harper & Brothers), 1897. Public domain.",
+  "caption": "MRS. GUSHINGTON: Oh! oh! what a lovely, lovely picture! So true, so...\nOUR ARTIST: Wait a bit, Mrs. Gushington, it's wrong side up. Let me put it right first! (Does so.)\nMRS. GUSHINGTON (unabashed): Oh! oh! oh! Why, that way it's even more lovely still!",
+  "context": "Visitors have come to an artist's studio to see new work.",
+  "themes": [
+   "art",
+   "manners"
+  ],
+  "details": [
+   "The easel is seen from behind, so the viewer cannot see the painting on it",
+   "The artist stands beside the easel with one hand on the picture and looks at his visitors",
+   "Six visitors stand together on the other side of the room, in outdoor clothes",
+   "Two women in hats stand at the front of the group, one with her head tilted",
+   "A bearded man at the back stands with a hand on his hip",
+   "An empty chair stands between the visitors and the easel",
+   "Other framed pictures are on the walls and on a stand"
+  ]
+ },
+ {
+  "id": "nature-versus-art",
+  "file": "nature-versus-art.jpg",
+  "artist": "George du Maurier",
+  "died": 1896,
+  "died_source": "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Du_Maurier,_George_Louis_Palmella_Busson",
+  "title": "Nature versus Art",
+  "publication": "English Society (New York: Harper & Brothers)",
+  "date": "1897",
+  "source_url": "https://www.gutenberg.org/ebooks/38111",
+  "rights": "Public domain: published before 1929, and the artist died in 1896, more than 70 years ago.",
+  "credit": "George du Maurier, “Nature versus Art”, English Society (New York: Harper & Brothers), 1897. Public domain.",
+  "caption": "Just as Stodge is about to explain the recondite subtleties of his picture to a select circle of deeply interested and delightfully sympathetic women, his wife comes in with the baby, confound it!",
+  "context": "An artist is showing a new painting to invited guests at home.",
+  "themes": [
+   "art",
+   "family",
+   "human nature"
+  ],
+  "details": [
+   "The women are crowded round a baby held up at shoulder height",
+   "The artist stands alone at the far right, holding a thin stick",
+   "The artist's eyebrows are raised in the middle and his mouth turns down under his moustache",
+   "The large framed painting shows a hunched winged figure by the sea, with a low sun or moon and a ship",
+   "No one is looking at the painting",
+   "A woman in a checked skirt leans forward with both hands held out, her back to the painting",
+   "A folding screen decorated with birds and branches stands behind the group"
+  ]
+ },
+ {
+  "id": "true-blue",
+  "file": "true-blue.jpg",
+  "artist": "George du Maurier",
+  "died": 1896,
+  "died_source": "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Du_Maurier,_George_Louis_Palmella_Busson",
+  "title": "True Blue",
+  "publication": "English Society (New York: Harper & Brothers)",
+  "date": "1897",
+  "source_url": "https://www.gutenberg.org/ebooks/38111",
+  "rights": "Public domain: published before 1929, and the artist died in 1896, more than 70 years ago.",
+  "credit": "George du Maurier, “True Blue”, English Society (New York: Harper & Brothers), 1897. Public domain.",
+  "caption": "\"But doesn't hearing those brilliant speeches sometimes make you change your mind?\"\n\"My mind? Oh, often! But my vote, NEVER!\"",
+  "context": "Blue was the colour of the British Conservative Party. The man is a member of parliament talking to guests after dinner.",
+  "themes": [
+   "politics",
+   "human nature"
+  ],
+  "details": [
+   "A stout, balding man with side-whiskers stands over two seated women",
+   "His mouth is open and his chin is lifted",
+   "He holds a small cup and saucer in front of him",
+   "Both women look up at him; neither is smiling broadly",
+   "The nearer woman holds a closed fan across her lap",
+   "Large paintings in heavy frames hang on patterned wallpaper"
+  ]
+ },
+ {
+  "id": "heavenly-music",
+  "file": "heavenly-music.jpg",
+  "artist": "George du Maurier",
+  "died": 1896,
+  "died_source": "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Du_Maurier,_George_Louis_Palmella_Busson",
+  "title": "Social Tarradiddles",
+  "publication": "English Society (New York: Harper & Brothers)",
+  "date": "1897",
+  "source_url": "https://www.gutenberg.org/ebooks/38111",
+  "rights": "Public domain: published before 1929, and the artist died in 1896, more than 70 years ago.",
+  "credit": "George du Maurier, “Social Tarradiddles”, English Society (New York: Harper & Brothers), 1897. Public domain.",
+  "caption": "MRS. GUSHINGTON (aside to her husband): What a long, tiresome piece of music that was! Who's it by, I wonder?\nMR. GUSHINGTON: Beethoven, my love.\nMRS. GUSHINGTON (to hostess): My dear Mrs. Brown, what heavenly music! How in every bar one feels the stamp of the greatest genius the world has ever known!",
+  "context": "Guests at an evening party have just heard a piano performance. A tarradiddle is a small lie.",
+  "themes": [
+   "art",
+   "manners"
+  ],
+  "details": [
+   "At the front, a woman in a dark dress, seen from behind, raises one gloved hand as she talks to a woman in a pale dress",
+   "The woman in the pale dress faces us with a fan held downwards and does not smile",
+   "A large bearded man stands behind the woman in the dark dress with his hands behind his back",
+   "In the background a long-haired man in evening dress stands with his head bowed beside a piano",
+   "Two women lean towards the long-haired man, one with her hands pressed together",
+   "An animal-skin rug and a tasselled footstool are on the floor"
+  ]
+ },
+ {
+  "id": "decently-dressed",
+  "file": "decently-dressed.jpg",
+  "artist": "George du Maurier",
+  "died": 1896,
+  "died_source": "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Du_Maurier,_George_Louis_Palmella_Busson",
+  "title": "Æsthetics",
+  "publication": "English Society (New York: Harper & Brothers)",
+  "date": "1897",
+  "source_url": "https://www.gutenberg.org/ebooks/38111",
+  "rights": "Public domain: published before 1929, and the artist died in 1896, more than 70 years ago.",
+  "credit": "George du Maurier, “Æsthetics”, English Society (New York: Harper & Brothers), 1897. Public domain.",
+  "caption": "MRS. VAN TROMP: Oh, Sir Charles! Modern English male attire is too hideous. Just look round... there are only two decently dressed men in the room!\nSIR CHARLES: Indeed! And which are they, may I ask?\nMRS. VAN TROMP: Well, I don't know who they are, exactly; but just now one seems to be offering the other a cup of tea.",
+  "context": "At a grand party of the period, footmen wore knee breeches, and senior clergy wore long coats and gaiters.",
+  "themes": [
+   "class",
+   "manners",
+   "art"
+  ],
+  "details": [
+   "On the left a man in a tailcoat and knee breeches bends to offer a tray to a tall man in a long dark coat",
+   "The tall man stands very upright and looks straight ahead, not at the tray",
+   "Every other man in the room is in black evening dress with a white shirt front",
+   "A man and a woman sit together on a sofa at the right, heads close, looking towards the pair",
+   "The seated man clasps his knee; the woman has an open black fan in her lap",
+   "A crowd of guests fills the background"
+  ]
+ },
+ {
+  "id": "school-inspector",
+  "file": "school-inspector.jpg",
+  "artist": "Charles Keene",
+  "died": 1891,
+  "died_source": "https://en.wikisource.org/wiki/Keene,_Charles_Samuel_(DNB00)",
+  "title": "Mens Conscia",
+  "publication": "Our People, from the Collection of \"Mr. Punch\" (Boston: James R. Osgood)",
+  "date": "1881",
+  "source_url": "https://www.gutenberg.org/ebooks/41057",
+  "rights": "Public domain: published before 1929, and the artist died in 1891, more than 70 years ago.",
+  "credit": "Charles Keene, “Mens Conscia”, Our People, from the Collection of \"Mr. Punch\" (Boston: James R. Osgood), 1881. Public domain.",
+  "caption": "INSPECTOR (who notices a backwardness in history): Who signed Magna Charta? (No answer.)\nINSPECTOR (more urgently): Who signed Magna Charta? (No answer.)\nINSPECTOR (angrily): Who signed Magna Charta!!?\nSCAPEGRACE (thinking matters are beginning to look serious): Please, Sir, 'twasn't me, Sir!!",
+  "context": "In Victorian Britain, government inspectors visited schools to test the pupils. The title is Latin for \"a mind conscious\", part of a phrase about knowing one is in the right.",
+  "themes": [
+   "education",
+   "power"
+  ],
+  "details": [
+   "Two men in long coats stand in the middle of the schoolroom, much taller than the children",
+   "One man wears a top hat indoors and holds an eyeglass to his eye",
+   "The other man has papers tucked under his arm and looks towards him",
+   "Two boys in the right foreground stand with their hands clasped behind their backs, faces turned away from us",
+   "Lines of children stand along the walls",
+   "Desks, benches, wall charts, a board and a clock fill the room"
+  ]
+ },
+ {
+  "id": "reading-the-will",
+  "file": "reading-the-will.jpg",
+  "artist": "Charles Dana Gibson",
+  "died": 1944,
+  "died_source": "https://en.wikipedia.org/wiki/Charles_Dana_Gibson",
+  "title": "Reading the Will",
+  "publication": "Pictures of People (New York: R. H. Russell & Son)",
+  "date": "1896",
+  "source_url": "https://www.gutenberg.org/ebooks/62700",
+  "rights": "Public domain: published before 1929, and the artist died in 1944, more than 70 years ago.",
+  "credit": "Charles Dana Gibson, “Reading the Will”, Pictures of People (New York: R. H. Russell & Son), 1896. Public domain.",
+  "caption": "",
+  "context": "This drawing was published in New York in 1896 with only the title \"Reading the Will\".",
+  "themes": [
+   "money",
+   "family",
+   "human nature"
+  ],
+  "details": [
+   "A heavy older man in small glasses fills the centre-left and reads from a large document held up in front of him",
+   "A young woman in black leans her head on her hand and looks out past the reader",
+   "A young man at the right has his legs spread wide and both palms open and empty",
+   "The young man's eyes are wide and he stares straight ahead",
+   "Two women in black stand close together in the shadow at the left",
+   "The young man is set apart from the others, with an empty seat behind him",
+   "An inkstand, a pen and bundles of papers lie on the table"
+  ]
+ },
+ {
+  "id": "two-geniuses",
+  "file": "two-geniuses.jpg",
+  "artist": "Phil May",
+  "died": 1903,
+  "died_source": "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/May,_Phil",
+  "title": "Self-Criticism",
+  "publication": "Punch (London); reprinted in Phil May: Sketches from \"Punch\"",
+  "date": "4 April 1896",
+  "source_url": "https://www.gutenberg.org/ebooks/64738",
+  "rights": "Public domain: published before 1929, and the artist died in 1903, more than 70 years ago.",
+  "credit": "Phil May, “Self-Criticism”, Punch (London); reprinted in Phil May: Sketches from \"Punch\", 4 April 1896. Public domain.",
+  "caption": "FIRST GENIUS TO SECOND GENIUS: Why on earth do you do your hair in that absurd fashion, Smith?",
+  "context": "",
+  "themes": [
+   "human nature",
+   "art"
+  ],
+  "details": [
+   "Two men in evening tailcoats face each other",
+   "The taller man's hair is swept up into a high crest that sticks out over his forehead",
+   "The shorter man's hair falls forward in a thick fringe over his eyes",
+   "The taller man smiles down with a cigar in his mouth and his hands behind his back",
+   "The shorter man leans back with his hands in his pockets and one foot crossed over the other",
+   "The background is almost empty"
+  ]
+ },
+ {
+  "id": "banquet-waiters",
+  "file": "banquet-waiters.jpg",
+  "artist": "Phil May",
+  "died": 1903,
+  "died_source": "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/May,_Phil",
+  "title": "At a Literary and Artistic Banquet",
+  "publication": "Punch (London); reprinted in Phil May: Sketches from \"Punch\"",
+  "date": "8 May 1897",
+  "source_url": "https://www.gutenberg.org/ebooks/64738",
+  "rights": "Public domain: published before 1929, and the artist died in 1903, more than 70 years ago.",
+  "credit": "Phil May, “At a Literary and Artistic Banquet”, Punch (London); reprinted in Phil May: Sketches from \"Punch\", 8 May 1897. Public domain.",
+  "caption": "WAITER (to colleague): Well, they may 'ave the intellec', Fred, but we certainly 'as the good looks!",
+  "context": "",
+  "themes": [
+   "class",
+   "art",
+   "work"
+  ],
+  "details": [
+   "Five diners sit in a row along a table; two waiters stand behind them",
+   "Diners and waiters all wear black jackets and white shirt fronts",
+   "The waiters are neat, with short hair; one tilts his head towards the other",
+   "Several diners have long, untidy or thinning hair, and two have beards",
+   "One diner gestures with an open hand as he talks to his neighbour; another looks down at his plate",
+   "The table is crowded with bottles, glasses and dishes",
+   "None of the diners is looking at the waiters"
+  ]
+ },
+ {
+  "id": "sending-in-day",
+  "file": "sending-in-day.jpg",
+  "artist": "Phil May",
+  "died": 1903,
+  "died_source": "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/May,_Phil",
+  "title": "Sending-in Day at the R.A.",
+  "publication": "Punch (London); reprinted in Phil May: Sketches from \"Punch\"",
+  "date": "10 April 1897",
+  "source_url": "https://www.gutenberg.org/ebooks/64738",
+  "rights": "Public domain: published before 1929, and the artist died in 1903, more than 70 years ago.",
+  "credit": "Phil May, “Sending-in Day at the R.A.”, Punch (London); reprinted in Phil May: Sketches from \"Punch\", 10 April 1897. Public domain.",
+  "caption": "\"But it is impossible for you to see the President. What do you want to see him for?\"\n\"I want to show him exactly where I want my picture hung.\"",
+  "context": "Each year artists brought work to the Royal Academy (R.A.) in London, hoping it would be chosen for its exhibition.",
+  "themes": [
+   "art",
+   "power"
+  ],
+  "details": [
+   "A stout man in a top hat and a buttoned uniform coat stands square, arms hanging at his sides",
+   "He looks sideways at the woman without turning his body",
+   "A woman in a tall feathered hat carries a framed picture under her arm",
+   "Her chin is up and she looks past or towards him with a firm mouth",
+   "The picture shows a simple landscape with trees, a windmill, a figure and some animals, drawn in a few basic lines",
+   "The background is almost empty"
+  ]
+ },
+ {
+  "id": "i-play-hamlet",
+  "file": "i-play-hamlet.jpg",
+  "artist": "Phil May",
+  "died": 1903,
+  "died_source": "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/May,_Phil",
+  "title": "Quite Another Thing",
+  "publication": "Punch (London); reprinted in Phil May: Sketches from \"Punch\"",
+  "date": "10 December 1902",
+  "source_url": "https://www.gutenberg.org/ebooks/64738",
+  "rights": "Public domain: published before 1929, and the artist died in 1903, more than 70 years ago.",
+  "credit": "Phil May, “Quite Another Thing”, Punch (London); reprinted in Phil May: Sketches from \"Punch\", 10 December 1902. Public domain.",
+  "caption": "CONVERSATIONALIST: Do you play ping-pong?\nACTOR: No. I play Hamlet!",
+  "context": "Ping-pong was a new craze in Britain at the time.",
+  "themes": [
+   "art",
+   "human nature"
+  ],
+  "details": [
+   "Two men in evening dress sit on a low sofa",
+   "The man on the left presses his fingers to his forehead and frowns straight out at us",
+   "His hair is long and untidy, and his other arm lies along the back of the seat",
+   "His legs are crossed and stretched well out",
+   "The man on the right turns towards him with his hands clasped on his knee",
+   "A row of small framed pictures hangs above them"
+  ]
+ },
+ {
+  "id": "any-work",
+  "file": "any-work.jpg",
+  "artist": "Phil May",
+  "died": 1903,
+  "died_source": "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/May,_Phil",
+  "title": "Candid",
+  "publication": "Punch (London); reprinted in Phil May: Sketches from \"Punch\"",
+  "date": "26 March 1902",
+  "source_url": "https://www.gutenberg.org/ebooks/64738",
+  "rights": "Public domain: published before 1929, and the artist died in 1903, more than 70 years ago.",
+  "credit": "Phil May, “Candid”, Punch (London); reprinted in Phil May: Sketches from \"Punch\", 26 March 1902. Public domain.",
+  "caption": "LOAFER: Any chance of a job o' work 'ere, mister?\nFOREMAN: No. We're not wanting any more hands now.\nLOAFER: Well, the little bit o' work I'd do wouldn't make no difference!",
+  "context": "",
+  "themes": [
+   "work",
+   "class"
+  ],
+  "details": [
+   "A man in a flat cap leans in towards a man in a wide-brimmed hat",
+   "The man in the cap has a hand in his trouser pocket and a second coat or bag over his arm",
+   "The man in the hat stands upright with his hand in his pocket and looks at the other sideways, eyebrows raised",
+   "Both men have short rough beards",
+   "Other figures are working in the distance between them",
+   "A wall of planks fills the right side"
+  ]
+ },
+ {
+  "id": "christmas-dinner",
+  "file": "christmas-dinner.jpg",
+  "artist": "Phil May",
+  "died": 1903,
+  "died_source": "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/May,_Phil",
+  "title": "The Genial Season",
+  "publication": "Punch (London); reprinted in Phil May: Sketches from \"Punch\"",
+  "date": "22 December 1894",
+  "source_url": "https://www.gutenberg.org/ebooks/64738",
+  "rights": "Public domain: published before 1929, and the artist died in 1903, more than 70 years ago.",
+  "credit": "Phil May, “The Genial Season”, Punch (London); reprinted in Phil May: Sketches from \"Punch\", 22 December 1894. Public domain.",
+  "caption": "HUNGRY-LOOKING ACQUAINTANCE (with eye to invitation): So glad to see you enjoying yourself!\nFAT CHAP (evidently doing well): Wrong again, old man. I'm enjoying my dinner!",
+  "context": "",
+  "themes": [
+   "class",
+   "money",
+   "manners"
+  ],
+  "details": [
+   "A thin man in a top hat and cape bends low over the table, both hands resting near its edge",
+   "A round-faced man with an eyeglass sits behind the table and looks up without smiling",
+   "The chair on the near side of the table is empty",
+   "A bottle, a covered dish and a stand of sauces are on the table",
+   "Signs on the wall advertise Christmas pudding and a Christmas dinner, with prices",
+   "A waiter stands in the background with a hand to his head"
+  ]
+ },
+ {
+  "id": "look-intelligent",
+  "file": "look-intelligent.jpg",
+  "artist": "Phil May",
+  "died": 1903,
+  "died_source": "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/May,_Phil",
+  "title": "Rather Difficult for Him",
+  "publication": "Punch (London); reprinted in Phil May: Sketches from \"Punch\"",
+  "date": "14 November 1900",
+  "source_url": "https://www.gutenberg.org/ebooks/64738",
+  "rights": "Public domain: published before 1929, and the artist died in 1903, more than 70 years ago.",
+  "credit": "Phil May, “Rather Difficult for Him”, Punch (London); reprinted in Phil May: Sketches from \"Punch\", 14 November 1900. Public domain.",
+  "caption": "JONES: I am never at a loss in conversation.\nHIS FAIR HOSTESS: But surely, Mr. Jones, there must be some subjects you don't understand. What do you do then?\nJONES: Oh, then I say nothing, and look intelligent.",
+  "context": "",
+  "themes": [
+   "manners",
+   "human nature"
+  ],
+  "details": [
+   "A short man and a taller woman in evening dress stand side by side, both seen from behind",
+   "The man holds his hands clasped behind his back and tips his chin up",
+   "The woman turns her head towards him and holds a fan behind her back",
+   "A half-open curtain separates them from a crowded room",
+   "The people in the crowded room are drawn in only a few light lines"
+  ]
+ },
+ {
+  "id": "genial-doctor",
+  "file": "genial-doctor.jpg",
+  "artist": "Phil May",
+  "died": 1903,
+  "died_source": "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/May,_Phil",
+  "title": "The Ruling Passion",
+  "publication": "Punch (London); reprinted in Phil May: Sketches from \"Punch\"",
+  "date": "7 August 1901",
+  "source_url": "https://www.gutenberg.org/ebooks/64738",
+  "rights": "Public domain: published before 1929, and the artist died in 1903, more than 70 years ago.",
+  "credit": "Phil May, “The Ruling Passion”, Punch (London); reprinted in Phil May: Sketches from \"Punch\", 7 August 1901. Public domain.",
+  "caption": "GENIAL DOCTOR (after laughing heartily at a joke of his patient's): Ha! ha! ha! There's not much the matter with you! Though I do believe that if you were on your death-bed you'd make a joke!\nIRREPRESSIBLE PATIENT: Why, of course I should. It would be my last chance!",
+  "context": "",
+  "themes": [
+   "medicine",
+   "human nature"
+  ],
+  "details": [
+   "A stout man sits at ease with his legs crossed and points a pen at a thin man, who stands",
+   "The thin man grins, with hollow cheeks and a flower in his buttonhole",
+   "The thin man holds his hat; the seated man smiles back at him",
+   "Tall bookcases full of large volumes line the wall",
+   "A desk with papers and a lamp stands behind the seated man",
+   "No medical instruments are in view"
+  ]
+ }
+]

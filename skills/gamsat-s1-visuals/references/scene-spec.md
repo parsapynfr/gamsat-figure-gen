@@ -30,7 +30,7 @@ A unit is one JSON file (no comments allowed inside it). Decide the concept and 
 | `cartoons` | each has `panels`, and optionally `caption`, `label` ("Cartoon I") and `border` (default true) |
 | `chart` | see below |
 | `table` | `{"caption": "Table 1 …", "header": […], "rows": [[…]], "note": "…"}` |
-| `image` | `{"path": "…", "credit": "Artist, Title, Publication, date. Source, identifier. Public domain."}` |
+| `image` | `{"library": "<id>"}` for a bundled real cartoon (ids in `public-domain-sources.md`; fills in `context`, caption and credit, and anything you give yourself wins). For the user's own file: `{"path": "…", "credit": "Artist, Title, Publication, date. Source, identifier. Public domain."}`, plus an optional `caption` |
 
 A unit needs at least one of `cartoons`, `chart`, `table` or `image`.
 

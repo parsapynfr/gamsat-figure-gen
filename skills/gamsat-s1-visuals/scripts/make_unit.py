@@ -14,12 +14,19 @@ from cartoon import CHOICES, OBJECTS, SETTINGS, new_figure, person, render, save
 
 FORMATS = {"K1": "single-panel cartoon", "KS": "multi-panel strip", "KP": "paired cartoons", "KT": "cartoon with passage",
            "SG": "social-science graph", "ST": "social-science table", "CD": "conceptual diagram", "AB": "abstract system", "IM": "public-domain image"}
+LIBRARY = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "library")
 QUESTION_KEYS = ("stem", "options", "answer", "skill", "explanation", "why_wrong")
 CHART_KEYS = {"bar": ("caption", "categories", "series", "ylabel"), "dotplot": ("caption", "categories", "series", "xlabel"),
               "radar": ("caption", "categories", "series"), "quadrant": ("caption", "axes")}
 DASHES = ["-", (0, (6, 3)), (0, (1, 2)), (0, (6, 2, 1, 2))]
 FILLS = [("black", None), ("white", None), ("#999999", "///"), ("#d9d9d9", "...")]
 POINTS = [("o", "black"), ("o", "white"), ("s", "black"), ("s", "white")]
+
+
+def library():
+    """The bundled public-domain cartoons by id."""
+    with open(os.path.join(LIBRARY, "index.json"), encoding="utf-8") as f:
+        return {e["id"]: e for e in json.load(f)}
 
 
 def _missing(where, d, keys):
@@ -74,8 +81,12 @@ def problems(spec):
             out += [f"chart: series {n!r} needs one value per category" for n, v in chart.get("series", {}).items() if len(v) != len(chart.get("categories", []))]
     if spec.get("table"):
         out += _missing("table", spec["table"], ["caption", "header", "rows"])
-    if spec.get("image"):
-        out += _missing("image", spec["image"], ["path", "credit"])
+    image = spec.get("image")
+    if image and "library" in image:
+        if image["library"] not in library():
+            out.append(f"image: unknown library id {image['library']!r} (use {', '.join(library())})")
+    elif image:
+        out += _missing("image", image, ["path", "credit"])
     return out
 
 
@@ -161,6 +172,10 @@ def build(spec, out, first_q=1):
     if faults:
         sys.exit("spec problems:\n  " + "\n  ".join(faults))
     os.makedirs(out, exist_ok=True)
+    if "library" in (spec.get("image") or {}):
+        entry = library()[spec["image"]["library"]]
+        image = {"path": os.path.join(LIBRARY, entry["file"]), "credit": entry["credit"], "caption": entry["caption"]}
+        spec = {"context": entry["context"], **spec, "image": {**image, **spec["image"]}}
     issues, figures = [], []
     for i, c in enumerate(spec.get("cartoons", []), 1):
         name = f"cartoon{i}.png"
@@ -185,7 +200,7 @@ def build(spec, out, first_q=1):
     for name, text in figures:
         md += [f"![{text or 'stimulus'}]({name})", ""] + ([f"**{text}**", ""] if text else [])
     if spec.get("image"):
-        md += [f"*{spec['image']['credit']}*", ""]
+        md += [line + "  " for line in spec["image"].get("caption", "").splitlines()] + ["", f"*{spec['image']['credit']}*", ""]
     if spec.get("table"):
         md += [table_md(spec["table"]), ""]
     ans = [f"## Answers – {spec.get('theme', '')} ({FORMATS.get(spec['format'], spec['format'])})", ""]

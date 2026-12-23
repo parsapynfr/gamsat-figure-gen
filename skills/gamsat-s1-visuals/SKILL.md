@@ -1,6 +1,6 @@
 ---
 name: gamsat-s1-visuals
-description: Creates GAMSAT Section 1 (Reasoning in Humanities and Social Sciences) questions with ACER-style visuals — black-and-white editorial cartoons (single panel, comic strip, paired cartoons, cartoon with a passage or quotation), social-science graphs and tables, conceptual diagrams and rule-based abstract systems — with a hidden answer key and an explanation of why every distractor is wrong. Can also source authentic pre-1929 public-domain cartoons with citations. Use for ANY request for GAMSAT Section 1 questions, including a plain "give me S1 questions" that never mentions cartoons or visuals (it then makes a mixed set of passages and visuals); also for S1 cartoon practice, "a cartoon question", visual interpretation questions, humanities stimulus practice, or help interpreting cartoons for the exam, even if they don't name the skill.
+description: Creates GAMSAT Section 1 (Reasoning in Humanities and Social Sciences) questions with ACER-style visuals — black-and-white editorial cartoons (single panel, comic strip, paired cartoons, cartoon with a passage or quotation), social-science graphs and tables, conceptual diagrams and rule-based abstract systems — with a hidden answer key and an explanation of why every distractor is wrong. Includes 18 real public-domain cartoons (1881–1902) for reading posture, expression and background detail. Use for ANY request for GAMSAT Section 1 questions, including a plain "give me S1 questions" that never mentions cartoons or visuals (it then makes a mixed set of passages and visuals); also for S1 cartoon practice, "a cartoon question", visual interpretation questions, real or historical cartoons, humanities stimulus practice, or help interpreting cartoons for the exam, even if they don't name the skill.
 ---
 
 # GAMSAT Section 1 visuals
@@ -25,17 +25,23 @@ Use `python3` if `python` is not found. The scripts need numpy, matplotlib and P
    (c) one table, graph, conceptual diagram or abstract system. Vary (c) and the themes between requests, and scale the
    same mix for other numbers. Write (a) straight into the chat; it needs no script, but steps 3, 6 and 7 still apply.
    For "a visual" or "a cartoon", default to a single panel. Honour any requested format, theme or skill to drill.
+   **Draw or use a real one?** Draw for modern topics and by default. Use the bundled library
+   (`references/public-domain-sources.md`) when the user asks for real, historical or detailed cartoons, or for practice
+   at visual detail, posture or expression, and now and then as the cartoon in a plain "S1 questions" set. Vary the
+   themes, people and library pictures; don't repeat one in a chat.
    Themes: society, politics, medicine, technology, environment, work and money, human nature, art and culture.
 2. **Design the concept before drawing**: the surface situation; the comment it makes (target and attitude); the irony
    mechanism (self-revealing remark, image contradicting words, symbol, absurd extension); at least one *other*
-   defensible reading; and which symbols could be asked about. It must be original: never reproduce, paraphrase or
-   redraw a published cartoon (outside the public-domain mode).
-3. **Write the questions**: 1–2 per cartoon, 2–4 for graphs, tables, paired cartoons or a cartoon with a passage. Give
+   defensible reading; and which symbols, postures or faces could be asked about. It must be original: never reproduce,
+   paraphrase or redraw a published cartoon. For a library cartoon, open the picture first and design the questions from
+   what you see.
+3. **Write the questions**: 1–2 per drawn cartoon, 2–4 for library cartoons, graphs, tables, paired cartoons or a cartoon with a passage. Give
    four short parallel options and one key. Build each distractor on a named pattern: literal reading; right topic, wrong
    attitude; too extreme; reversed target; true in the world but not the point; detail, not point. Tag each question with
-   one skill: main point, tone/attitude, symbol, cartoonist's view, irony/humour, compare, inference, limits of data,
-   apply rule. Read `references/style-guide.md` once per chat for stems and what makes a cartoon work.
-4. **Write the spec and render.** `references/scene-spec.md` lists the objects and chart types. Save the spec as
+   one skill: main point, tone/attitude, symbol, cartoonist's view, irony/humour, compare, visual detail, inference,
+   limits of data, apply rule. Read `references/style-guide.md` once per chat for stems and what makes a cartoon work.
+4. **Write the spec and render.** `references/scene-spec.md` lists the settings, people (poses, moods,
+   `look`s), objects and chart types. Pick each on purpose: posture and face carry as much as the caption. Save the spec as
    `$WORK/u1.json`, then:
 
        python $SKILL_DIR/scripts/make_unit.py $WORK/u1.json --out $WORK/u1
@@ -61,8 +67,8 @@ Use `python3` if `python` is not found. The scripts need numpy, matplotlib and P
 ## Other paths
 
 - **Choosing a less common format** (strip, paired cartoons, abstract system, image): `references/stimulus-catalogue.md`.
-- **Authentic historical cartoons:** `references/public-domain-sources.md` (pre-1929 only, cited, original questions).
+- **Real historical cartoons:** `references/public-domain-sources.md` (bundled library, the user's own upload, or a search).
 - **No code execution:** draw the cartoon as SVG: black 1.5 px strokes, `stroke-linecap="round"`, white fills, simple
-  figures (circle head, trapezoid body, line limbs), labels in bold capitals, italic serif caption below in single quotes.
+  figures with clear postures and faces, labels in bold capitals, italic serif caption below in single quotes.
 
 All material is original. Never reproduce questions, passages or cartoons from ACER or any other publisher.

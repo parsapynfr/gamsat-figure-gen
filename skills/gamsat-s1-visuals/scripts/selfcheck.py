@@ -5,7 +5,7 @@ import json, os, sys
 import numpy as np
 from PIL import Image
 
-SKILLS = ["main point", "tone/attitude", "symbol", "cartoonist's view", "irony/humour", "compare", "inference", "limits of data", "apply rule"]
+SKILLS = ["main point", "tone/attitude", "symbol", "cartoonist's view", "irony/humour", "compare", "visual detail", "inference", "limits of data", "apply rule"]
 
 
 def check(d):
