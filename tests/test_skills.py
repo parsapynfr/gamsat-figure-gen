@@ -146,10 +146,13 @@ def section1(tmp):
     expect((drawn([person], [window, person]) == strip).all(), "the same spec must give the same picture")
     flagged = {"hides someone's eyes": cartoon([person, {"kind": "newspaper", "x": 5.2, "y": 3.6, "text": "NEWS"}]), "covers a face": cartoon([person, {"kind": "sign", "x": 5, "y": 4.4, "text": "HELLO"}]),
                "bubbles overlap": cartoon([{"kind": "person", "x": 4}, {"kind": "person", "x": 5.5}], {"speaker": 0, "text": "one two three four"}, {"speaker": 1, "text": "five six seven eight"}),
+               "no room for a tail": cartoon([{**person, "s": 1.25}], {"speaker": 0, "text": "one two three four five six seven", "pos": [5, 6.5]}),
                "too long": cartoon([{"kind": "door", "x": 5, "text": "INTERNATIONALISATION"}])}
     for message, spec in flagged.items():
         issues = make_unit.build(spec, os.path.join(tmp, "flagged"))
         expect(any(message in i for i in issues), f"expected '{message}', got {issues}")
+    issues = make_unit.build({**cartoon([person]), "cartoons": [{"caption": "We wanted shoppers to remember what used to be here", "panels": [{"elements": [person]}]}]}, os.path.join(tmp, "caption"))
+    expect(not issues, f"caption: {issues}")
     broken = {"unknown mood 'smugg'": cartoon([{**person, "mood": "smugg"}]), "unknown wear": cartoon([{**person, "wear": ["cape"]}]), "unknown library id": {"format": "IM", "questions": questions, "image": {"library": "mona-lisa"}}, "clock time": cartoon([{"kind": "clock", "x": 2, "time": "noon"}]),
               "unknown setting": {**cartoon([person]), "cartoons": [{"panels": [{"setting": "moon", "elements": [person]}]}]}, "unknown kind": cartoon([{"kind": "dragon", "x": 1}]), "speaker": cartoon([person], {"speaker": 2, "text": "hi"}),
               "arrow needs dy": cartoon([{"kind": "arrow", "x": 1, "y": 2, "dx": 1}]), "no parameter": cartoon([{"kind": "desk", "x": 1, "colour": "red"}]), "axes must be": {**chart("quadrant", 1), "chart": {"kind": "quadrant", "caption": "F", "axes": ["a", "b", "c"]}}, "at most 4": chart("bar", 5, ylabel="h"), "missing": {"format": "K1"}}

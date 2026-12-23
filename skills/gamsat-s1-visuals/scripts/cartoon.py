@@ -226,7 +226,7 @@ def building(ax, x, y=1, w=2.0, h=4.0, text=None, columns=False):
             line(ax, [cx, cx], [y, y + h - (0.55 if text else 0.1)], lw=1.2)
     else:
         for cy in np.arange(y + 0.6, y + h - 0.3, 0.8):
-            for cx in np.linspace(x - w / 2 + 0.35, x + w / 2 - 0.35, 3):
+            for cx in np.linspace(x - w / 2 + 0.35, x + w / 2 - 0.35, max(3, round(w / 0.8))):
                 rect(ax, cx - 0.15, cy, 0.3, 0.4, z=3)
     if text:
         rect(ax, x - w / 2 + 0.1, y + h - 0.55, w - 0.2, 0.4, z=4); fit_text(ax, x, y + h - 0.12, w - 0.2, 0.42, text, 6.5)
@@ -394,7 +394,8 @@ def bubble(ax, head, text, pos=None):
         a, b = (ex - side[0], ey - side[1]), (ex + side[0], ey + side[1])
         ax.add_patch(mp.Polygon([a, tip, b], closed=True, fc="white", ec="none", lw=0, zorder=7))
         stroke(ax, [a, tip], 1.2, smooth=False, z=8); stroke(ax, [b, tip], 1.2, smooth=False, z=8)
-    ax.text(bx, by, "\n".join(lines), ha="center", va="center", fontsize=8.5, family=LETTERS, fontweight="bold", zorder=9, linespacing=1.0, gid="speech")
+    said = ax.text(bx, by, "\n".join(lines), ha="center", va="center", fontsize=8.5, family=LETTERS, fontweight="bold", zorder=9, linespacing=1.0, gid="speech")
+    said.has_tail = t < 1 and length > 0.25
 
 
 def _layer(ax, base, draw, *args, **kw):
@@ -450,7 +451,7 @@ def save(fig, path):
 def render(panels, path, caption=None, border=True, panel_w=3.6):
     """Render one or more panels side by side with an optional italic caption below. Returns issues."""
     n = len(panels); W = panel_w * n + 0.15 * (n - 1)
-    lines = textwrap.wrap(f"‘{caption}’", int(W * 14)) if caption else []
+    lines = textwrap.wrap(f"‘{caption}’", int(W * 11.6)) if caption else []
     cap_h = 0.25 + 0.2 * len(lines) if lines else 0.08
     H = panel_w * 0.75 + cap_h
     fig = new_figure(W, H)
@@ -496,6 +497,8 @@ def check(fig):
             issues.append(f"text too long for its object: '{name}' (shorten it or enlarge the object)")
         if t.get_gid() == "speech" and len(t.get_text().split()) > 15:
             issues.append(f"bubble longer than 15 words: '{name}'")
+        if not getattr(t, "has_tail", True):
+            issues.append(f"bubble has no room for a tail: '{name}' (set \"pos\" to one side of the head, or make the person smaller)")
         if any(_covers(b, h, 2 * px) for h in heads):
             issues.append(f"text covers a face: '{name}' (move the object, bubble or person)")
         issues += [f"overlap: '{name}' / '{t2.get_text()[:25]}'" for t2, b2 in texts[i + 1:] if _covers(b, b2, px)]
