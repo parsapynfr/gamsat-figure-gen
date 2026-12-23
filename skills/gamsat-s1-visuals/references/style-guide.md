@@ -1,0 +1,49 @@
+# Section 1 style guide
+
+Rules marked ✔ are checked by `scripts/selfcheck.py`.
+
+## 1 Cartoons
+- **Ink, not paint.** ✔ Greyscale. Black pen line art on white, shading only as solid black or simple hatching.
+- **Caption.** Below the image, italic serif, in single quotation marks. ✔ At most 25 words, one or two sentences. One
+  character speaks it, and the joke depends on reading caption and image together.
+- **Speech bubbles** instead of a caption: capitals, tail to the speaker. ✔ At most 15 words each and three per panel.
+- **Labels** make symbols unambiguous (a headline, a door sign, a name on a box). Capitals, at most 4 words.
+- **Signature.** A small invented name in a lower corner.
+- **Context line.** Above the cartoon when it needs one:
+  *The following cartoon appeared during a debate about compulsory voting.* Never explain the joke.
+
+## 2 What a good GAMSAT cartoon does
+1. **One idea, two readings.** An ordinary situation becomes a comment on something larger: self-deception,
+   institutional hypocrisy, technology, consumerism, medicine, politics.
+2. **Irony carries the point.** The speaker says something reasonable but revealing
+   (*'Before I give you the results, would you mind rating your visit today?'*), or the image contradicts the words.
+3. **Deliberate ambiguity.** At least two interpretations are defensible, so "plausible interpretation" items work.
+4. **Symbols do work.** A ladder, scales, a cliff edge, a crowd, a door, a money bag: a question can ask what it stands for.
+5. **Period-neutral.** No brand names, living politicians or memes.
+
+## 3 Charts, tables and diagrams
+- Social-science data in black and white. Captions carry a title, unlike Section 3:
+  `Figure 1 Hours of unpaid care per week by age group, 2019`.
+- Tables may have notes below (`* Excludes people who work from home`).
+- Questions test inference and the limits of the data; include "indeterminable" as an option when the data don't settle it.
+
+## 4 Questions
+- **Stem forms:**
+  - `The joke in this cartoon is that` · `The point of this cartoon is that`
+  - `The speaker in the cartoon is best described as` (single-adjective options)
+  - `With which statement would the cartoonist most likely agree?`
+  - Interpretation item: say the cartoon can be read in several ways, list comments I–IV, and ask which are plausible.
+    Options combine them: `I only` / `II and III only` / …
+  - Cartoon with a quotation: ask how the author's statement and the speaker's statement differ in tone or stance.
+  - Charts: `Which one of the following is most probably true?`
+- **Options:** four, short, grammatically parallel, completing the stem.
+- **Question mix for a cartoon set:** main point 25 %, irony/humour 20 %, tone/attitude 15 %, symbol 15 %,
+  cartoonist's view 15 %, compare 10 % (when the format allows).
+- **Distractor patterns** (name the one each wrong option uses):
+  - literal reading: takes the caption at face value
+  - right topic, wrong attitude: approving where the cartoon mocks
+  - too extreme: `always`, `all`, `must`
+  - reversal: gives the target of the satire to the wrong party
+  - true in the world but not what the cartoon says
+  - detail, not point: treats a background element as the message
+- **Explanations** say why the key is right **and** why each distractor fails, naming the pattern.

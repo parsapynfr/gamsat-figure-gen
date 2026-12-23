@@ -1,0 +1,54 @@
+---
+name: gamsat-s3-graphs
+description: Generates GAMSAT Section 3 (Reasoning in Biological and Physical Sciences) practice questions with ACER-style graphs, tables and scientific diagrams — line, log, bar and dual-axis graphs, data tables, titration curves, energy profiles, phase diagrams, enzyme kinetics, dose–response, spectra, circuits, ray and free-body diagrams, chemical structures, pedigrees, Punnett squares, feedback diagrams — with a hidden computed answer key and worked solutions. Use for ANY request for GAMSAT Section 3 questions, including a plain "give me S3 questions" that never mentions graphs; also for GAMSAT chemistry/physics/biology stimulus questions, graph or data-interpretation practice, "make me a GAMSAT-style graph", or drilling a weak S3 skill, even if the user doesn't say "skill" or "ACER".
+---
+
+# GAMSAT Section 3 graphs and diagrams
+
+A script draws the figure from a scientific model, writes the questions and computes the key from the same data.
+For its 24 built-in types nothing else needs reading. Open a reference only when a step below names it.
+
+## Setup (once per chat)
+
+Shell variables may not survive between tool calls: set these at the start of each command or write full paths.
+
+    SKILL_DIR=$(dirname "$(find /root/.claude /mnt/skills ~/.claude -path '*gamsat-s3-graphs/SKILL.md' 2>/dev/null | head -1)")
+    WORK=/tmp/gamsat                 # scratch, hidden from the user; never write inside SKILL_DIR
+    OUT=/mnt/user-data/outputs       # what the user sees; if it doesn't exist, use ./gamsat_out
+
+Use `python3` if `python` is not found. The scripts need numpy, matplotlib and Pillow. Only the `structures` type needs
+RDKit: random draws skip it when RDKit is missing, so run `pip install rdkit --break-system-packages` only if the user
+wants structure questions.
+
+## Workflow
+
+1. **Generate.** Default: one unit of a random type (weighted like the real exam), on-screen look, about 3 questions.
+   Honour any request for a type, topic, number of units or the older paper look (`--style print`). In a set, aim for
+   about 40 % biology, 40 % chemistry, 20 % physics.
+
+       python $SKILL_DIR/scripts/make_unit.py --out $WORK/u1                     # or: --type titration
+       python $SKILL_DIR/scripts/make_unit.py --n 5 --out $WORK/set1             # --list shows the types
+
+   Use a new `$WORK` subfolder each time. It gets the figure PNG(s), `unit.md` (stimulus and questions), and
+   `answers.md` and `unit.json`, which hold the key.
+2. **Check before showing anything.** Run `python $SKILL_DIR/scripts/selfcheck.py $WORK/u1` (or the set folder); if it
+   prints ✗, generate again. Then open every PNG with your image viewer: nothing overlapping or cut off, series easy to
+   tell apart, and the value each question needs can be read off. If you can't view images, say the figure was only
+   machine-checked. Read `unit.md` and make sure exactly one option is defensible.
+3. **Present without answers.** Run `python $SKILL_DIR/scripts/present.py $WORK/u1 $OUT/u1`, which copies only the
+   stimulus. Share the figure(s) with your file-sharing tool if you have one, and put the whole unit in your reply:
+   text, formulas, tables, figures, then the questions with options A–D.
+   Before the reveal, never print, copy or quote `answers.md` or `unit.json`, not even to check them: the user can
+   expand every command and see its output.
+4. **Reveal** only when the user asks, answers, or finishes the set. Read `answers.md`, then give the key, full working,
+   fast estimate, why each wrong option is wrong, and the skill tag. Mark any answers they gave and name the skills missed.
+5. **Progress table.** Files don't survive between chats, so end each reveal with a short markdown table (date, unit type,
+   skill per question, right/wrong) to paste into a later chat. If they paste one, add to it and favour the weakest skills.
+
+## When the script can't do it
+
+- **Type not covered** (contour plot, nomogram, physiological trace…): read `references/style-guide.md`, which explains
+  how to add a generator. `references/stimulus-catalogue.md` lists what each type tests.
+- **No code execution, or structures without RDKit**: follow `references/svg-fallback.md`.
+
+All material is original. Never reproduce questions, passages or figures from ACER or any other publisher.

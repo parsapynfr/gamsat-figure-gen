@@ -1,0 +1,17 @@
+{"format": "K1", "theme": "work and wellbeing",
+ "context": "The following cartoon appeared in a business magazine.",
+ "cartoons": [{"caption": "Attendance at the mindfulness workshop is compulsory. It will run from six until midnight.",
+   "panels": [{"signature": "Wren", "elements": [
+     {"kind": "sign", "x": 2.2, "y": 5.6, "text": "WELLBEING WEEK", "post": false},
+     {"kind": "podium", "x": 2.2, "text": "HR"},
+     {"kind": "person", "x": 2.2, "y0": 1.6, "s": 0.8, "facing": "right", "mood": "smile", "wear": ["tie"], "arm": "point"},
+     {"kind": "crowd", "x": 7.0, "n": 6, "w": 4.2, "mood": "tired"}]}]}],
+ "questions": [
+  {"stem": "The joke in this cartoon is that", "options": ["the workshop undermines the wellbeing it is meant to promote.", "the staff are too tired to understand mindfulness.", "the speaker does not believe in mindfulness.", "workshops should be held during working hours."],
+   "answer": "A", "skill": "irony/humour",
+   "explanation": "An event meant to reduce stress is announced as compulsory and runs until midnight, so the remedy reproduces the overwork it claims to treat. The speaker's cheerful pointing shows no awareness of this.",
+   "why_wrong": {"B": "detail, not point: the tired faces set up the joke but the cartoon does not say they cannot understand", "C": "unsupported: the speaker smiles and appears sincere; the irony is not his insincerity", "D": "true in the world but too narrow: the point is the contradiction, not a scheduling rule"}},
+  {"stem": "Four readers each gave their reading of this cartoon:\n\nI Organisations can treat their employees' wellbeing as one more task to be completed.\nII The staff are ungrateful for the help they are offered.\nIII Mindfulness is an ineffective technique.\nIV The speaker is unaware of the contradiction in what he announces.\n\nWhich readings does the cartoon reasonably support?",
+   "options": ["I only", "I and IV only", "II and III only", "I, III and IV only"], "answer": "B", "skill": "cartoonist's view",
+   "explanation": "I captures the satire of wellbeing as a compulsory task; IV fits the speaker's untroubled smile. Nothing in the cartoon blames the staff (II) or judges the technique itself (III).",
+   "why_wrong": {"A": "omits IV, which the smiling, oblivious speaker supports", "C": "reversal of target: the cartoon mocks the institution, not the staff or the technique", "D": "III is too extreme: the cartoon criticises how mindfulness is imposed, not whether it works"}}]}

@@ -1,0 +1,16 @@
+{"format": "KS", "theme": "technology and human nature",
+ "cartoons": [{"panels": [
+   {"elements": [{"kind": "desk", "x": 5.2}, {"kind": "screen", "x": 5.6, "y": 2.4, "w": 2.0, "h": 1.3, "text": "NEW APP: SAVE AN HOUR A DAY"}, {"kind": "chair", "x": 2.9}, {"kind": "person", "x": 3.0, "pose": "sit", "mood": "smile", "s": 0.85}],
+    "bubbles": [{"speaker": 0, "text": "Finally, some free time!", "pos": [3.2, 6.3]}]},
+   {"elements": [{"kind": "desk", "x": 5.2}, {"kind": "screen", "x": 5.6, "y": 2.4, "w": 2.0, "h": 1.3, "text": "12 MORE APPS TO SAVE TIME"}, {"kind": "chair", "x": 2.9}, {"kind": "person", "x": 3.0, "pose": "sit", "mood": "neutral", "s": 0.85}],
+    "bubbles": [{"speaker": 0, "text": "I'll just set these up.", "pos": [3.2, 6.3]}]},
+   {"elements": [{"kind": "window", "x": 8.4, "y": 4.4, "w": 1.6, "h": 1.6, "night": true}, {"kind": "desk", "x": 5.2}, {"kind": "screen", "x": 5.6, "y": 2.4, "w": 2.0, "h": 1.3, "text": "37 UPDATES REQUIRED"}, {"kind": "chair", "x": 2.9}, {"kind": "person", "x": 3.0, "pose": "sit", "mood": "worried", "s": 0.85}],
+    "bubbles": [{"speaker": 0, "text": "Where does the time go?", "pos": [3.2, 6.3]}], "signature": "Pell"}]}],
+ "questions": [
+  {"stem": "The humour of the strip depends chiefly on", "options": ["the tools meant to save the character's time consuming it instead.", "the character's inability to use new technology.", "the poor quality of modern apps.", "the character working late into the night."],
+   "answer": "A", "skill": "irony/humour",
+   "explanation": "Each panel adds time-saving technology, and the final panel shows the character still at the desk, now answering to the tools' demands; the question in the last bubble is unknowingly answered by the screen.",
+   "why_wrong": {"B": "literal misreading: the character sets the apps up competently; the problem is their demands, not skill", "C": "too extreme and unsupported: nothing shows the apps are badly made", "D": "detail, not point: working late is the result the joke builds to, not the joke itself"}},
+  {"stem": "The cartoonist's attitude to the character is best described as", "options": ["contemptuous.", "gently mocking.", "admiring.", "neutral."], "answer": "B", "skill": "tone/attitude",
+   "explanation": "The character is shown as ordinary and well-meaning, and the reader is invited to recognise the same habit in themselves: the mockery is affectionate rather than harsh.",
+   "why_wrong": {"A": "too extreme: nothing in the drawing or wording is scornful", "C": "right subject, wrong attitude: the character's choices are the butt of the joke", "D": "a strip built around an ironic reversal is not neutral"}}]}

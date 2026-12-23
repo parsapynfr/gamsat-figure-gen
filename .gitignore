@@ -1,0 +1,51 @@
+# Private notes, analysis tools and anything from the real exam or prep publishers
+private/
+research/
+*.pdf
+*.epub
+*.docx
+*.doc
+*.pptx
+
+# Generated units, images and upload files
+dist/
+out/
+gamsat_out/
+gamsat_s1_out/
+gamsat_s3_out/
+unit.md
+unit.json
+answers.md
+*.png
+!docs/*.png
+*.jpg
+*.jpeg
+*.gif
+*.webp
+*.tif
+*.tiff
+*.zip
+*.skill
+
+# Secrets
+.env
+.env.*
+*.pem
+*.key
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Editors, agents and operating systems
+.vscode/
+.idea/
+.claude/
+.DS_Store
+Thumbs.db
+desktop.ini
+~$*

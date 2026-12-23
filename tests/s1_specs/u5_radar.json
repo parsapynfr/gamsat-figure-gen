@@ -1,0 +1,15 @@
+{"format": "SG", "theme": "cities and wellbeing",
+ "context": "A survey asked residents of three cities to rate their city on six features from 0 (very poor) to 10 (excellent). Figure 1 shows the mean rating for each feature.",
+ "chart": {"kind": "radar", "caption": "Figure 1 Mean resident ratings of three cities, 2024",
+   "categories": ["affordability", "transport", "safety", "green space", "culture", "jobs"],
+   "series": {"Ardley": [3, 8, 6, 4, 9, 8], "Belmore": [7, 4, 8, 7, 4, 5], "Cowan": [8, 5, 5, 9, 5, 4]}},
+ "questions": [
+  {"stem": "A resident who values affordability and green space above everything else would, according to Figure 1, be best suited by", "options": ["Ardley.", "Belmore.", "Cowan.", "indeterminable from Figure 1."], "answer": "C", "skill": "inference",
+   "explanation": "Affordability + green space: Ardley 3 + 4 = 7, Belmore 7 + 7 = 14, Cowan 8 + 9 = 17.",
+   "why_wrong": {"A": "Ardley is lowest on both features", "B": "close, but lower than Cowan on both", "D": "the two ratings needed are both shown"}},
+  {"stem": "Which one of the following is supported by Figure 1?", "options": ["Ardley is rated highest for culture but lowest for affordability.", "Belmore is the safest city in the country.", "Residents of Cowan are happier than residents of Ardley.", "Ardley's strong culture attracts its jobs."], "answer": "A", "skill": "inference",
+   "explanation": "Ardley's culture rating (9) is the highest of the three and its affordability rating (3) the lowest.",
+   "why_wrong": {"B": "over-generalises: three cities, and residents' ratings, not national safety data", "C": "happiness was not measured", "D": "a causal claim the ratings cannot support"}},
+  {"stem": "Which one of the following questions could not be answered from Figure 1?", "options": ["Which city is rated lowest for transport?", "Which city has the lowest crime rate?", "In which cities is green space rated more highly than culture?", "Which feature is rated most highly in Belmore?"], "answer": "B", "skill": "limits of data",
+   "explanation": "Figure 1 shows residents' perceptions of safety, not recorded crime; perception and crime rates can differ.",
+   "why_wrong": {"A": "answerable: Belmore (4)", "C": "answerable: Belmore and Cowan", "D": "answerable: safety (8)"}}]}

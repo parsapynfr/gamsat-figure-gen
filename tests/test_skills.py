@@ -1,0 +1,134 @@
+"""Tests for both skills. Usage: python tests/test_skills.py [SEEDS] [FIRST_SEED]   (default: 2 seeds from 0; needs RDKit)
+
+Renders every Section 3 type in both styles, runs its self-check, looks for options too close to tell apart, recomputes a
+sample of keys with formulas independent of the generators, then renders the Section 1 example specs and some broken ones.
+"""
+import contextlib, glob, importlib, io, itertools, json, math, os, re, subprocess, sys, tempfile
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SEEDS = int(sys.argv[1]) if len(sys.argv) > 1 else 2
+FIRST = int(sys.argv[2]) if len(sys.argv) > 2 else 0
+failures = []
+sys.stdout.reconfigure(encoding="utf-8")
+
+
+def expect(ok, message):
+    if not ok:
+        failures.append(message)
+
+
+def load(skill, *names):
+    """Both skills have modules with the same names, so import each skill's own copies."""
+    path = os.path.join(ROOT, "skills", skill, "scripts")
+    for name in ("make_unit", "selfcheck", "present"):
+        sys.modules.pop(name, None)
+    sys.path.insert(0, path)
+    modules = [importlib.import_module(n) for n in names]
+    sys.path.remove(path)
+    return modules
+
+
+def key(q):
+    return q["options"]["ABCD".index(q["answer"])]
+
+
+def independent_keys(u):
+    """(question number, value) pairs worked out from the raw data without the generator's own formulas."""
+    d, qs = u["data"], u["questions"]
+    if u["type"] == "multiseries_line":
+        P = float(re.search(r"pressure of (\d+) kPa", qs[0]["stem"]).group(1))
+        sat = lambda p50, P: 100 / (1 + (p50 / P) ** d["n"])
+        drop = {t: sat(p, d["hi"]) - sat(p, d["lo"]) for t, p in zip(d["temps"], d["p50"])}
+        return [(1, sat(d["p50"][1], P)), (2, f"{max(drop, key=drop.get)} °C")]
+    if u["type"] == "table_kinetics":
+        r = d["rates"]
+        m, n = round(math.log2(r[1] / r[0])), round(math.log2(r[2] / r[0]))
+        units = ["mol L⁻¹ s⁻¹", "s⁻¹", "L mol⁻¹ s⁻¹", "L² mol⁻² s⁻¹"]
+        return [(1, str(m)), (2, r[0] * 4 ** (m + n)), (3, units[m + n])]
+    if u["type"] == "circuit":
+        parallel = 1 / (1 / d["R2"] + 1 / d["R3"])
+        total = d["E"] / (d["r"] + d["R1"] + parallel)
+        return [(1, total), (2, total * parallel / d["R2"])]
+    if u["type"] == "titration":
+        half = d["Veq"] / 2
+        i = min(range(len(d["Vb"])), key=lambda i: abs(d["Vb"][i] - half))
+        steepest = max(range(20, len(d["Vb"])), key=lambda i: d["pH"][i] - d["pH"][i - 1])
+        return [(1, d["Cb"] * d["Vb"][steepest] / d["Va"]), (2, d["pH"][i])]
+    if u["type"] == "pedigree":
+        people = d["pedigree"]
+        parents = lambda k: people[k][3]
+        recessive = not parents("I-1") and not parents("I-2") and people["II-2"][3]
+        return [(1, "recessive." if recessive else "dominant."), (2, 2 / 3 if recessive else 1 / 2)]
+    return []
+
+
+def section3(tmp):
+    make_unit, selfcheck, present = load("gamsat-s3-graphs", "make_unit", "selfcheck", "present")
+    for t, style, seed in itertools.product(make_unit.WEIGHTS, ("cbt", "print"), range(FIRST, FIRST + SEEDS)):
+        where, d = f"{t} {style} seed {seed}", os.path.join(tmp, f"{t}_{style}_{seed}")
+        make_unit.make(t, seed, d, style)
+        u, fails, _ = selfcheck.check_unit(d)
+        expect(not fails, f"{where}: {fails}")
+        for i, q in enumerate(u["questions"], 1):
+            if q["key_value"] is not None:
+                values = sorted(map(selfcheck.number, q["options"]))
+                expect(all(b - a >= 0.075 * max(abs(a), abs(b)) for a, b in zip(values, values[1:])), f"{where} Q{i}: options too close {q['options']}")
+        for i, value in independent_keys(u):
+            q = u["questions"][i - 1]
+            nearest = value if isinstance(value, str) else min(q["options"], key=lambda o: abs(selfcheck.number(o) - value))
+            expect(nearest == key(q), f"{where} Q{i}: key {key(q)}, independently {value}")
+    work, out = os.path.join(tmp, "graph_options_cbt_%d" % FIRST), os.path.join(tmp, "shown")
+    open(os.path.join(work, "stale.png"), "w").close()
+    with contextlib.redirect_stdout(io.StringIO()):
+        present.present(work, out)
+    expect(sorted(os.listdir(out)) == ["option_A.png", "option_B.png", "option_C.png", "option_D.png", "unit.md"], f"present.py copied {os.listdir(out)}")
+
+
+def section1(tmp):
+    make_unit, selfcheck = load("gamsat-s1-visuals", "make_unit", "selfcheck")
+    for path in sorted(glob.glob(os.path.join(ROOT, "tests", "s1_specs", "*.json"))):
+        with open(path, encoding="utf-8") as f:
+            spec = json.load(f)
+        d = os.path.join(tmp, os.path.basename(path)[:-5])
+        make_unit.build(spec, d)
+        expect(not selfcheck.check(d)[1], f"{path}: {selfcheck.check(d)[1]}")
+    questions, ratings = spec["questions"], spec["chart"]["series"]
+    column = {c: {city: v[i] for city, v in ratings.items()} for i, c in enumerate(spec["chart"]["categories"])}
+    expect(key(questions[0]).rstrip(".") == max(ratings, key=lambda c: column["affordability"][c] + column["green space"][c]), "radar Q1 key")
+    expect(max(column["culture"], key=column["culture"].get) == min(column["affordability"], key=column["affordability"].get) == "Ardley", "radar Q2 key")
+    person = {"kind": "person", "x": 5}
+    cartoon = lambda elements, *bubbles: {"format": "K1", "questions": questions, "cartoons": [{"panels": [{"elements": elements, "bubbles": list(bubbles)}]}]}
+    chart = lambda kind, n, **kw: {"format": "SG", "questions": questions, "chart": {
+        "kind": kind, "caption": "Figure 1 Hours of unpaid care per week by industry and sex, 2019", "categories": ["Agriculture and fishing", "Health care", "Retail"],
+        "series": {f"group {i}": [i + 1, i + 3, i + 2] for i in range(n)}, **kw}}
+    good = {"four bars": chart("bar", 4, ylabel="hours"), "four dots": chart("dotplot", 4, xlabel="hours"), "radar": chart("radar", 4),
+            "dollars": cartoon([{"kind": "sign", "x": 2, "text": "$5 OR $10"}, person], {"speaker": 0, "text": "It was $4!", "pos": [9.9, 7.4]}),
+            "objects": cartoon([{"kind": k, "x": 5} for k in make_unit.OBJECTS if k != "arrow"] + [{"kind": "arrow", "x": 5, "y": 5, "dx": 1, "dy": 1}])}
+    for name, spec in good.items():
+        issues = make_unit.build(spec, os.path.join(tmp, name))
+        expect(name == "objects" or not issues, f"{name}: {issues}")
+    flagged = {"covers a face": cartoon([person, {"kind": "sign", "x": 5, "y": 4.4, "text": "HELLO"}]),
+               "bubbles overlap": cartoon([{"kind": "person", "x": 4}, {"kind": "person", "x": 5.5}], {"speaker": 0, "text": "one two three four"}, {"speaker": 1, "text": "five six seven eight"}),
+               "too long": cartoon([{"kind": "door", "x": 5, "text": "INTERNATIONALISATION"}])}
+    for message, spec in flagged.items():
+        issues = make_unit.build(spec, os.path.join(tmp, "flagged"))
+        expect(any(message in i for i in issues), f"expected '{message}', got {issues}")
+    broken = {"unknown kind": cartoon([{"kind": "dragon", "x": 1}]), "speaker": cartoon([person], {"speaker": 2, "text": "hi"}),
+              "arrow needs dy": cartoon([{"kind": "arrow", "x": 1, "y": 2, "dx": 1}]), "no parameter": cartoon([{"kind": "desk", "x": 1, "colour": "red"}]), "axes must be": {**chart("quadrant", 1), "chart": {"kind": "quadrant", "caption": "F", "axes": ["a", "b", "c"]}}, "at most 4": chart("bar", 5, ylabel="h"), "missing": {"format": "K1"}}
+    env = {k: v for k, v in os.environ.items() if k != "PYTHONUTF8"} | {"PYTHONIOENCODING": "cp1252"}
+    make_unit.build(flagged["covers a face"], os.path.join(tmp, "flagged"))
+    run = subprocess.run([sys.executable, selfcheck.__file__, os.path.join(tmp, "flagged")], capture_output=True, env=env)
+    expect("✗".encode() in run.stdout and not run.stderr, f"selfcheck.py must report failures on a non-UTF-8 console: {run.stderr}")
+    for message, spec in broken.items():
+        try:
+            make_unit.build(spec, os.path.join(tmp, "broken"))
+            expect(False, f"broken spec accepted: {message}")
+        except SystemExit as e:
+            expect(message in str(e), f"expected '{message}', got {e}")
+
+
+with tempfile.TemporaryDirectory() as tmp:
+    section3(tmp)
+    section1(tmp)
+print("\n".join(failures) or f"all tests passed (seeds {FIRST}–{FIRST + SEEDS - 1})")
+sys.exit(bool(failures))
