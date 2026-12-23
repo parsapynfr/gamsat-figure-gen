@@ -35,15 +35,16 @@ def gen_multiseries_line(rng, out, style):
              f"Figure 1 shows the percentage saturation of haemocyanin from {animal} at three temperatures. "
              f"In this animal the partial pressure of oxygen is about {hi} kPa in blood leaving the gills and about {lo} kPa in the tissues.",
              figures=[(f1, "Figure 1")], data=data, render_issues=iss, style=style)
-    P1 = rng.choice([8, 10, 12])
+    P1 = rng.choice([6, 8])  # low enough to leave room for three wrong values above the key
     s15 = 100 * P1 ** n / (p50[1] ** n + P1 ** n)
     u.questions.append(numeric_q(f"At 15 °C and an oxygen partial pressure of {P1} kPa, the saturation of haemocyanin is closest to",
         round(s15), [(round(100 * P1 ** n / (p50[0] ** n + P1 ** n)), "read from the 5 °C curve"),
                      (round(100 * P1 ** n / (p50[2] ** n + P1 ** n)), "read from the 25 °C curve"),
                      (round(100 * (P1 + 4) ** n / (p50[1] ** n + (P1 + 4) ** n)), "read at the wrong pressure gridline"),
                      (round(100 * (P1 - 4) ** n / (p50[1] ** n + (P1 - 4) ** n)), "read at the wrong pressure gridline"),
-                     (round(100 - s15), "read down from 100 %: the unsaturated fraction")],
-        0, "%", skill="read-off", topic="biology – respiratory pigments",
+                     (round(100 - s15), "read down from 100 %: the unsaturated fraction"),
+             (round(100 * (P1 + 8) ** n / (p50[1] ** n + (P1 + 8) ** n)), "read two gridlines too far right"), (round(100 * (P1 / 2) ** n / (p50[1] ** n + (P1 / 2) ** n)), "read at half of the pressure")],
+        0, "%", gap=0.15, skill="read-off", topic="biology – respiratory pigments",
         solution=f"Go up from {P1} kPa to the 15 °C curve (dashed) and across: {s15:.0f} %.",
         shortcut="Find the curve first, then the gridline; the three curves are well separated at this pressure.",
         recompute=f"float(np.interp({P1}, np.array(data['P']), np.array(data['sat']['15'])))"))
@@ -86,14 +87,17 @@ def gen_decay_points(rng, out, style):
              formulas=["C = C₀ e^(–kt)    and    t½ = 0.693 / k"], figures=[(f1, "Figure 1")], data=data, render_issues=iss, style=style)
     u.questions.append(numeric_q("Of the following, the best estimate of the half-life of the drug is",
         thalf, [(thalf * 2, "read the time for the concentration to fall to one quarter"), (thalf / 2, "halved the half-life"),
-                (thalf + 1, "read the time at the next gridline"), (C0 / 20, "confused concentration and time")],
-        1, "h", skill="read-off", topic="chemistry – kinetics",
+                (thalf + 1, "read the time at the next gridline"), (C0 / 20, "confused concentration and time"),
+             (thalf - 1, "read the time at the gridline before"), (round(thalf * math.log2(4 / 3), 1), "read the time for the concentration to fall by one quarter"),
+                (round(1 / k, 1), "gave 1/k, the time for the concentration to fall to 37 %")],
+        1, "h", gap=0.2, skill="read-off", topic="chemistry – kinetics",
         solution=f"C₀ ≈ {C0} µg mL⁻¹, so find where the line reaches {C0/2:g}: t ≈ {thalf} h.",
         shortcut="Half of the starting value, read across to the line, read down.",
         recompute="data['thalf']"))
     target = C0 / 8
     u.questions.append(numeric_q(f"The time taken for the plasma concentration to fall to {target:g} µg mL⁻¹ is closest to",
-        3 * thalf, [(2 * thalf, "counted two half-lives instead of three"), (8 * thalf / 2, "divided 8 by 2 half-lives"), (thalf * 8, "multiplied by the fold-reduction")],
+        3 * thalf, [(2 * thalf, "counted two half-lives instead of three"), (8 * thalf / 2, "divided 8 by 2 half-lives"), (thalf * 8, "multiplied by the fold-reduction"),
+             (thalf, "gave one half-life only"), (round(math.log10(8) / k, 1), "used log₁₀ instead of ln"), (6 * thalf, "counted each halving twice")],
         1, "h", skill="rearrange formula", topic="chemistry – kinetics",
         solution=f"{C0} → {C0/2:g} → {C0/4:g} → {C0/8:g} is three half-lives: 3 × {thalf} = {3*thalf:g} h (or t = ln 8 / k).",
         shortcut="Count halvings: ÷8 = three halvings.",
@@ -101,7 +105,8 @@ def gen_decay_points(rng, out, style):
     r0 = k * C0
     u.questions.append(numeric_q("The rate at which the concentration falls immediately after injection is closest to",
         round_sig(r0, 2), [(round_sig(r0 / 2, 2), "used the concentration at one half-life"), (round_sig(C0 / thalf, 2), "divided C₀ by t½ (chord, not tangent)"),
-                           (round_sig(k, 2), "used k without multiplying by C₀")],
+                           (round_sig(k, 2), "used k without multiplying by C₀"),
+             (round_sig(r0 / 4, 2), "used the concentration after two half-lives"), (C0, "forgot to multiply by k"), (round_sig(0.693 * thalf * C0, 2), "multiplied by the half-life instead of dividing")],
         1, "µg mL⁻¹ h⁻¹", skill="gradient/area", topic="chemistry – kinetics",
         solution=f"Initial rate = kC₀ = (0.693 / {thalf}) × {C0} = {r0:.1f} µg mL⁻¹ h⁻¹ (the slope of the tangent at t = 0).",
         shortcut="Tangent at t = 0 reaches zero at about 1.44 t½; slope ≈ C₀ / (1.44 t½).",
@@ -129,14 +134,16 @@ def gen_scatter_trend(rng, out, style):
     x0 = rng.choice([10, 12, 15])
     u.questions.append(numeric_q(f"According to the line of best fit, a species with a wing loading of {x0} N m⁻² would have a take-off speed closest to",
         round(icpt + slope * x0, 1), [(round(icpt + slope * (x0 + 5), 1), "read at the wrong gridline"), (round(slope * x0, 1), "forgot the intercept"),
-                                      (round(icpt + slope * x0 / 2, 1), "halved the wing loading")],
-        1, "m s⁻¹", skill="interpolate/extrapolate", topic="physics – mechanics",
+                                      (round(icpt + slope * x0 / 2, 1), "halved the wing loading"),
+             (round(icpt + slope * (x0 - 5), 1), "read one gridline too far left"), (round(icpt + slope * (x0 + 10), 1), "read two gridlines too far right"), (round((icpt + slope) * x0, 1), "added the intercept before multiplying")],
+        1, "m s⁻¹", gap=0.2, skill="interpolate/extrapolate", topic="physics – mechanics",
         solution=f"y = {icpt:.2f} + {slope:.2f} × {x0} = {icpt+slope*x0:.1f} m s⁻¹.",
         shortcut="Read the line, not the nearest point.",
         recompute=f"data['icpt']+data['slope']*{x0}"))
     u.questions.append(numeric_q("The slope of the line of best fit is closest to",
-        round(slope, 2), [(round(1 / slope, 2), "inverted rise over run"), (round(slope * 2, 2), "used half the run"), (round(icpt, 2), "gave the intercept")],
-        2, "m s⁻¹ per N m⁻²", skill="gradient/area", topic="physics – mechanics",
+        round(slope, 2), [(round(1 / slope, 2), "inverted rise over run"), (round(slope * 2, 2), "used half the run"), (round(icpt, 2), "gave the intercept"),
+             (round(slope / 2, 2), "used twice the run"), (round(r, 2), "gave the correlation coefficient"), (round((icpt + 25 * slope) / 25, 2), "ignored the intercept")],
+        2, "m s⁻¹ per N m⁻²", gap=0.2, skill="gradient/area", topic="physics – mechanics",
         solution=f"Between x = 0 and x = 25 the line rises from {icpt:.1f} to {icpt+25*slope:.1f}: slope = {slope:.2f}.",
         shortcut="Use the two ends of the drawn line, which are far apart, to reduce reading error.",
         recompute="data['slope']"))
@@ -174,15 +181,17 @@ def gen_bar_errors(rng, out, style):
     d = means[0, 1] - means[2, 1]
     u.questions.append(numeric_q("In rats on the high-salt diet, the high dose lowered mean systolic pressure, compared with controls, by about",
         round(d), [(round(means[0, 0] - means[2, 0]), "used the normal-diet bars"), (round(means[0, 1] - means[1, 1]), "used the low dose"),
-                   (round(means[2, 1]), "read the bar height, not the difference")],
-        0, "mm Hg", skill="read-off", topic="biology – physiology",
+                   (round(means[2, 1]), "read the bar height, not the difference"),
+             (round(means[1, 1] - means[2, 1]), "compared the low and high doses"), (round(se[2, 1]), "read the length of the error bar"), (round(means[0, 1] - means[2, 0]), "compared bars from different diets")],
+        0, "mm Hg", gap=0.2, skill="read-off", topic="biology – physiology",
         solution=f"Control (high salt) ≈ {means[0,1]:.0f}, high dose ≈ {means[2,1]:.0f}; difference ≈ {d:.0f} mm Hg.",
         shortcut="Compare the two white bars only.",
         recompute="data['means'][0][1]-data['means'][2][1]"))
     pct = 100 * (means[0, 1] - means[0, 0]) / means[0, 0]
     u.questions.append(numeric_q("In control rats, the high-salt diet raised mean systolic pressure by approximately",
-        round(pct), [(round(pct / 2), "halved the change"), (round(means[0, 1] - means[0, 0]), "gave mm Hg not per cent"), (round(100 * (means[0, 1] - means[0, 0]) / means[0, 1]), "divided by the final value")],
-        0, "%", skill="unit conversion", topic="biology – physiology",
+        round(pct), [(round(pct / 2), "halved the change"), (round(means[0, 1] - means[0, 0]), "gave mm Hg not per cent"), (round(100 * (means[0, 1] - means[0, 0]) / means[0, 1]), "divided by the final value"),
+             (round(100 * (means[1, 1] - means[0, 0]) / means[0, 0]), "used the low-dose bar"), (round(100 * (means[0, 1] - means[2, 0]) / means[2, 0]), "started from the high-dose bar"), (round(100 * means[0, 1] / means[0, 0]), "gave the final value as a percentage of the first"), (round(2 * pct), "doubled the change")],
+        0, "%", gap=0.2, skill="unit conversion", topic="biology – physiology",
         solution=f"({means[0,1]:.0f} – {means[0,0]:.0f}) / {means[0,0]:.0f} × 100 ≈ {pct:.0f} %.",
         shortcut="≈ 20 on a base of ≈ 100 is ≈ 20 %.",
         recompute="100*(data['means'][0][1]-data['means'][0][0])/data['means'][0][0]"))
@@ -222,16 +231,18 @@ def gen_dual_axis(rng, out, style):
     hq = rng.choice([4, 8, 20])
     u.questions.append(numeric_q(f"At {hq:02d}:00 the dissolved oxygen concentration was closest to",
         round(O2[hq], 1), [(round(T[hq] / 2 - 1, 1), "read the temperature curve against the right axis"), (round(O2[hq] + 2, 1), "read the next gridline"),
-                           (round(O2[(hq + 12) % 24], 1), "read twelve hours out")],
-        1, "mg L⁻¹", skill="read-off", topic="biology – ecology",
+                           (round(O2[(hq + 12) % 24], 1), "read twelve hours out"),
+             (round(O2[hq] - 2, 1), "read one gridline too low"), (round(O2[hq] - 4, 1), "read two gridlines too low"), (round(O2[hq] + 4, 1), "read two gridlines too high"), (round(T[hq], 1), "read the temperature")],
+        1, "mg L⁻¹", gap=0.2, skill="read-off", topic="biology – ecology",
         solution=f"Follow the dashed line (right axis) at {hq} h: ≈ {O2[hq]:.1f} mg L⁻¹.",
         shortcut="Identify which line belongs to which axis from the legend before reading.",
         recompute=f"data['O2'][{hq}]"))
     mmol = O2.max() / 32
     u.questions.append(numeric_q("The maximum dissolved oxygen concentration, expressed in mmol L⁻¹, is closest to",
         round(mmol, 2), [(round(O2.max() / 16, 2), "used the molar mass of O, not O₂"), (round(O2.max() * 32 / 1000, 2), "multiplied by the molar mass"),
-                         (round(O2.max() / 32 / 10, 3), "slipped a factor of 10")],
-        2, "mmol L⁻¹", skill="unit conversion", topic="chemistry – stoichiometry",
+                         (round(O2.max() / 32 / 10, 3), "slipped a factor of 10"),
+             (round(O2.mean() / 32, 2), "used the daily mean"), (round(O2.min() / 32, 2), "used the lowest value"), (round(O2.max() / 22.4, 2), "divided by the molar volume of a gas"), (round(O2.max() * 10 / 32, 2), "slipped a factor of 10 upwards")],
+        2, "mmol L⁻¹", gap=0.2, skill="unit conversion", topic="chemistry – stoichiometry",
         solution=f"{O2.max():.1f} mg L⁻¹ ÷ 32 mg mmol⁻¹ = {mmol:.2f} mmol L⁻¹.",
         shortcut="mg ÷ (g mol⁻¹) gives mmol directly.",
         recompute="max(data['O2'])/32"))
@@ -265,16 +276,18 @@ def gen_semilog_growth(rng, out, style):
              figures=[(f1, "Figure 1")], data=data, render_issues=iss, style=style)
     s = "strain P"
     u.questions.append(numeric_q("During its period of steady growth, the doubling time of strain P is closest to",
-        td[s], [(td[s] * 3.3, "read the time for a tenfold increase"), (td[s] / 2, "halved"), (td["strain Q"], "used strain Q")],
-        0, "min", skill="log scale", topic="biology – microbiology",
+        td[s], [(td[s] * 3.3, "read the time for a tenfold increase"), (td[s] / 2, "halved"), (td["strain Q"], "used strain Q"),
+             (td[s] * 0.693, "multiplied by ln 2 as well"), (td[s] / 3.32, "divided by 3.3 twice"), (td[s] + 60, "included the lag before growth began")],
+        0, "min", gap=0.2, skill="log scale", topic="biology – microbiology",
         solution=f"On the log axis strain P rises one decade (×10) in about {td[s]*math.log2(10):.0f} min; doubling time = that ÷ 3.32 ≈ {td[s]} min.",
         shortcut="One decade = 3.3 doublings.",
         recompute="data['td']['strain P']"))
     tq = 240
     ratio = N["strain P"][t.tolist().index(tq)] / N["strain Q"][t.tolist().index(tq)]
     u.questions.append(numeric_q("At 240 min, the ratio of the cell density of strain P to that of strain Q is closest to",
-        round_sig(ratio, 1), [(round_sig(ratio / 10, 1), "misread one decade"), (round_sig(ratio * 10, 1), "misread one decade the other way"), (round_sig(math.log10(ratio), 1), "gave the difference in log units")],
-        1, "", skill="log scale", topic="biology – microbiology",
+        round_sig(ratio, 1), [(round_sig(ratio / 10, 1), "misread one decade"), (round_sig(ratio * 10, 1), "misread one decade the other way"), (round_sig(math.log10(ratio), 1), "gave the difference in log units"),
+             (1, "compared the strains at the start"), (round_sig(ratio * 100, 1), "misread two decades"), (round_sig(N["strain P"][8] / 1e3, 1), "compared strain P with its own starting density")],
+        1, "", gap=0.2, skill="log scale", topic="biology – microbiology",
         solution=f"P ≈ {N['strain P'][8]:.1e}, Q ≈ {N['strain Q'][8]:.1e}; ratio ≈ {ratio:.0f}.",
         shortcut="Count decades between the two points: each decade is ×10.",
         recompute="data['N']['strain P'][8]/data['N']['strain Q'][8]"))
@@ -305,15 +318,17 @@ def gen_loglog_allometry(rng, out, style):
              "The line is the best-fit relationship of the form", formulas=["B = a M^b"], figures=[(f1, "Figure 1")],
              data=data, render_issues=iss, style=style)
     u.questions.append(numeric_q("The exponent b is closest to",
-        b, [(1.0, "assumed rate proportional to mass"), (round(1 / b, 2), "inverted the slope"), (0.5, "measured the slope on linear-looking gridlines")],
-        2, "", skill="gradient/area", topic="biology – physiology",
+        b, [(1.0, "assumed rate proportional to mass"), (round(1 / b, 2), "inverted the slope"), (0.5, "measured the slope on linear-looking gridlines"),
+             (round(b / 2, 2), "counted too many decades across"), (round(1 - b, 2), "gave the size of the slope for rate per kilogram"), (round(2 * b, 2), "counted too few decades across")],
+        2, "", gap=0.2, skill="gradient/area", topic="biology – physiology",
         solution=f"Over 5 decades of mass (10⁻² to 10³ kg) the line rises about {5*b:.2f} decades: slope = {b}.",
         shortcut="Slope on log-log axes = decades up ÷ decades across.",
         recompute="data['b']"))
     Mq = 100
     u.questions.append(numeric_q("According to the line, a 100 kg mammal would have a resting metabolic rate closest to",
-        round(a * Mq ** b), [(round(a * Mq), "used b = 1"), (round(a * Mq ** b / 10), "slipped a decade"), (round(a * 10 ** b), "used 10 kg")],
-        0, "W", skill="log scale", topic="biology – physiology",
+        round(a * Mq ** b), [(round(a * Mq), "used b = 1"), (round(a * Mq ** b / 10), "slipped a decade"), (round(a * 10 ** b), "used 10 kg"),
+             (round(a), "read the value for 1 kg"), (round(a * Mq ** b * 10), "slipped a decade upwards"), (round(a * 1000 ** b), "used 1000 kg")],
+        0, "W", gap=0.2, skill="log scale", topic="biology – physiology",
         solution=f"B = {a:.2f} × 100^{b} = {a*Mq**b:.0f} W.",
         shortcut="Read up from 10² on the x axis to the line, then across: count decades carefully.",
         recompute=f"data['a']*{Mq}**data['b']"))
@@ -339,17 +354,16 @@ def gen_table_kinetics(rng, out, style):
              "The rate law has the form", formulas=["rate = k [X]^m [Y]^n"],
              tables=[("Table 1", ["experiment", "[X] (mol L⁻¹)", "[Y] (mol L⁻¹)", "initial rate (mol L⁻¹ s⁻¹)"], rows, "")],
              data={"exps": exps, "rates": rates, "m": m, "n": n, "k": k}, style=style)
-    pairs = {0: "the rate is unchanged", 1: "the rate doubles", 2: "the rate quadruples"}
-    u.questions.append(text_q(rng, "Comparing experiments 1 and 2, the order of reaction with respect to X is",
-        f"{m}", [(f"{x}", f"would mean that when [X] doubles {pairs[x]}") for x in (0, 1, 2) if x != m] + [("3", "would make the rate rise eightfold")],
-        sort="num", skill="apply rule", topic="chemistry – kinetics",
+    u.questions.append(numeric_q("Comparing experiments 1 and 2, the order of reaction with respect to X is",
+        m, [(x, f"would mean that doubling [X] multiplies the rate by {2.0 ** x:g}") for x in (0, 1, 2, 3, -1, 4, -2, 5) if x != m], 0, "", skill="apply rule", topic="chemistry – kinetics",
         solution=f"[X] doubles, [Y] constant; rate changes ×{rates[1]/rates[0]:.0f} = 2^{m}, so m = {m}.",
         shortcut="×2 → ×1, ×2 or ×4 means order 0, 1 or 2.",
         recompute="round(math.log(data['rates'][1]/data['rates'][0],2))"))
     pred = k * 0.4 ** m * 0.4 ** n
     u.questions.append(numeric_q("The initial rate when [X] = [Y] = 0.40 mol L⁻¹ would be closest to",
         pred, [(k * 0.4 * 0.4, "assumed both orders are 1"),
-               (pred * 4, "applied the change in X twice"), (pred / 4, "divided instead of multiplied")],
+               (pred * 4, "applied the change in X twice"), (pred / 4, "divided instead of multiplied"),
+             (rates[0] * 4 ** m, "applied the change in X only"), (rates[0] * 4 ** n, "applied the change in Y only"), (rates[0], "forgot to scale up from experiment 1"), (pred * 2, "gained a factor of two"), (pred * 16, "applied the changes in X and Y twice")],
         "sci", "mol L⁻¹ s⁻¹", skill="rearrange formula", topic="chemistry – kinetics",
         solution=f"rate = {k} × 0.40^{m} × 0.40^{n} = {sci(pred, 3)} mol L⁻¹ s⁻¹.",
         shortcut="Scale experiment 1: ×4 in X and ×4 in Y multiplies the rate by 4^m × 4^n.",
@@ -373,12 +387,16 @@ def _ph_weak_acid(Va, Ca, Cb, Ka, Vb):
     return np.interp(Vb, volume, ph)
 
 
+INDICATORS = [("methyl orange", 3.1, 4.4), ("bromothymol blue", 6.0, 7.6), ("phenolphthalein", 8.2, 10.0), ("alizarin yellow", 10.1, 12.0)]
+
+
 def gen_titration(rng, out, style):
     setup(style)
     acid, pKa = rng.choice([("lactic acid", 3.86), ("propanoic acid", 4.87), ("a substituted phenol", 7.2), ("benzoic acid", 4.20)])
     Ka = 10 ** -pKa; Va = 25.0; Cb = 0.100; Ca = round(rng.uniform(0.06, 0.14), 3)
     Veq = Ca * Va / Cb
     Vb = np.linspace(0, 2 * Veq if Veq < 25 else 45, 300); pH = _ph_weak_acid(Va, Ca, Cb, Ka, Vb)
+    phe = float(_ph_weak_acid(Va, Ca, Cb, Ka, Veq))  # not read from Vb: the curve is too steep there
     fig, ax = new_fig()
     ax.plot(Vb, pH, **series(0)); ax.set_ylim(0, 14); ax.set_xlim(0, Vb[-1])
     axis_titles(ax, "volume of NaOH added (mL)", "pH")
@@ -387,26 +405,27 @@ def gen_titration(rng, out, style):
     u = Unit("titration", f"Titration of {acid}", "chemistry – acids and bases",
              f"A 25.0 mL sample of {acid} solution of unknown concentration was titrated with 0.100 mol L⁻¹ NaOH while the pH was recorded (Figure 1). "
              "For a weak acid HA:", formulas=["pH = pKa + log₁₀([A⁻]/[HA])        pKa = –log₁₀ Ka"],
-             tables=[("Table 1 Indicators", ["indicator", "colour change pH range"], [["methyl orange", "3.1 – 4.4"], ["bromothymol blue", "6.0 – 7.6"], ["phenolphthalein", "8.3 – 10.0"], ["alizarin yellow", "10.1 – 12.0"]], "")],
+             tables=[("Table 1 Indicators", ["indicator", "colour change pH range"], [[name, f"{lo} – {hi}"] for name, lo, hi in INDICATORS], "")],
              figures=[(f1, "Figure 1")], data=data, render_issues=iss, style=style)
     u.questions.append(numeric_q("The concentration of the acid in the sample is closest to",
-        Ca, [(Ca / 2, "used the half-equivalence volume"), (Ca * 2, "doubled"), (Cb, "gave the concentration of NaOH")],
-        3, "mol L⁻¹", skill="rearrange formula", topic="chemistry – acids and bases",
+        Ca, [(Ca / 2, "used the half-equivalence volume"), (Ca * 2, "doubled"), (Cb, "gave the concentration of NaOH"),
+             (Ca * Va / (Va + Veq), "gave the concentration after dilution by the NaOH"), (Cb * Va / Veq, "inverted the ratio of volumes"), (Cb * Vb[-1] / Va, "used the last volume on the axis")],
+        3, "mol L⁻¹", gap=0.2, skill="rearrange formula", topic="chemistry – acids and bases",
         solution=f"Equivalence (steepest rise) at ≈ {Veq:.1f} mL: n(NaOH) = 0.100 × {Veq/1000:.4f} = n(HA); c = n / 0.0250 = {Ca:.3f} mol L⁻¹.",
         shortcut="c(acid) = 0.100 × Veq / 25.",
         recompute="data['Cb']*data['Veq']/data['Va']"))
     u.questions.append(numeric_q("Of the following, the best estimate of the pKa of the acid is",
-        round(pKa, 1), [(round(float(np.interp(Veq, Vb, pH)), 1), "read the pH at equivalence"), (round(pH[0], 1), "read the starting pH"), (round(pKa + 2, 1), "read at the wrong volume")],
+        round(pKa, 1), [(round(phe, 1), "read the pH at equivalence"), (round(pH[0], 1), "read the starting pH"), (round(pKa + 2, 1), "read at the wrong volume"),
+             (round(pKa - 1, 1), "read the pH when only about one tenth of the acid had reacted"), (round(-math.log10(Ca), 1), "took the logarithm of the concentration"), (round(pKa + 1, 1), "read the pH when about nine tenths of the acid had reacted")],
         1, "", skill="read-off", topic="chemistry – acids and bases",
         solution=f"At half-equivalence ({Veq/2:.1f} mL) [A⁻] = [HA], so pH = pKa ≈ {pKa:.1f}.",
         shortcut="Halve the equivalence volume and read pH.",
         recompute=f"float(np.interp({Veq/2}, np.array(data['Vb']), np.array(data['pH'])))"))
-    phe = float(np.interp(Veq, Vb, pH))
-    best = min([("methyl orange", 3.75), ("bromothymol blue", 6.8), ("phenolphthalein", 9.15), ("alizarin yellow", 11.05)], key=lambda x: abs(x[1] - phe))[0]
+    best = next(name for name, lo, hi in INDICATORS if lo <= phe <= hi)
     u.questions.append(text_q(rng, "The most suitable indicator for this titration is",
-        best, [(i, "its colour change does not span the steep part at equivalence") for i in ("methyl orange", "bromothymol blue", "phenolphthalein", "alizarin yellow") if i != best],
+        best, [(name, f"its colour change (pH {lo} – {hi}) {'is over before' if hi < phe else 'begins only after'} the pH at equivalence, about {phe:.1f}") for name, lo, hi in INDICATORS if name != best],
         skill="apply rule", topic="chemistry – acids and bases",
-        solution=f"pH at equivalence ≈ {phe:.1f}; choose the indicator whose range contains it.",
+        solution=f"The pH at equivalence ({Veq:.1f} mL) is about {phe:.1f}, which is inside the range of {best} only.",
         shortcut="Weak acid + strong base → equivalence above 7."))
     return u
 
@@ -438,8 +457,9 @@ def gen_energy_profile(rng, out, style):
              "Figure 1 shows the potential energy profile for the reaction X + Y → Z, which proceeds through an intermediate, with and without a catalyst. "
              "The rate-determining step is the step with the highest activation energy.", figures=[(f1, "Figure 1")], data=data, render_issues=iss, style=style)
     u.questions.append(numeric_q("For the uncatalysed reaction, the activation energy of the second step is closest to",
-        TS2 - I, [(TS2, "measured from the reactants, not the intermediate"), (TS2 - P, "measured from the products"), (TS1 - R, "gave the first step")],
-        0, "kJ mol⁻¹", skill="read-off", topic="chemistry – energetics",
+        TS2 - I, [(TS2, "measured from the reactants, not the intermediate"), (TS2 - P, "measured from the products"), (TS1 - R, "gave the first step"),
+             (round(0.6 * TS2 - I), "read the catalysed curve"), (I, "gave the energy of the intermediate"), (TS1 - I, "measured the first peak from the intermediate"), (TS1 - R + TS2 - I, "added the two barriers")],
+        0, "kJ mol⁻¹", gap=0.2, skill="read-off", topic="chemistry – energetics",
         solution=f"Second-step barrier = TS2 – intermediate = {TS2} – {I} = {TS2-I} kJ mol⁻¹.",
         shortcut="Each barrier is measured from the valley immediately before it.",
         recompute="data['TS2']-data['I']"))
@@ -452,8 +472,9 @@ def gen_energy_profile(rng, out, style):
         solution=f"Barriers: step 1 = {TS1-R}, step 2 = {TS2-I} kJ mol⁻¹.",
         shortcut="Compare barrier heights, not peak heights."))
     u.questions.append(numeric_q("The enthalpy change for X + Y → Z is closest to",
-        P - R, [(R - P, "sign reversed"), (P - I, "measured from the intermediate"), (round((P - R) * 0.6), "read the catalysed curve as different")],
-        0, "kJ mol⁻¹", skill="read-off", topic="chemistry – energetics",
+        P - R, [(R - P, "sign reversed"), (P - I, "measured from the intermediate"), (round((P - R) * 0.6), "read the catalysed curve as different"),
+             (P - TS2, "measured from the second peak"), (P - TS1, "measured from the first peak"), (I, "stopped at the intermediate"), (TS2, "gave the height of the second peak")],
+        0, "kJ mol⁻¹", gap=0.2, skill="read-off", topic="chemistry – energetics",
         solution=f"ΔH = E(products) – E(reactants) = {P} – {R} = {P-R} kJ mol⁻¹; a catalyst does not change it.",
         shortcut="End level minus start level; ignore the bumps.",
         recompute="data['P']-data['R']"))

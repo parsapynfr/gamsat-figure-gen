@@ -4,7 +4,9 @@ Renders every Section 3 type in both styles, runs its self-check, looks for opti
 sample of keys independently of the generators (s3_keys.py: the types with versions, over many seeds), then renders the
 Section 1 example specs and some broken ones.
 """
-import contextlib, dataclasses, datetime, glob, importlib, io, itertools, json, math, os, re, subprocess, sys, tempfile
+import collections, contextlib, dataclasses, datetime, glob, importlib, io, itertools, json, math, os, re, subprocess, sys, tempfile
+
+import matplotlib.pyplot as plt
 
 import s3_keys
 
@@ -35,6 +37,18 @@ def key(q):
     return q["options"]["ABCD".index(q["answer"])]
 
 
+def indicator(u):
+    """The one indicator in the table whose range holds the pH at equivalence, from pH = 7 + (pKa + log c) / 2 for the salt."""
+    d = u["data"]; pH = 7 + (d["pKa"] + math.log10(d["Ca"] * d["Va"] / (d["Va"] + d["Veq"]))) / 2
+    fits = [name for name, span in u["tables"][0][2] if float(span.split(" – ")[0]) <= pH <= float(span.split(" – ")[1])]
+    return fits[0] if len(fits) == 1 else f"none or several: {fits}"
+
+
+def hydrogens_on_n_or_o(smiles):
+    from rdkit import Chem
+    return sum(a.GetTotalNumHs() for a in Chem.MolFromSmiles(smiles).GetAtoms() if a.GetSymbol() in "NO")
+
+
 def independent_keys(u):
     """(question number, value) pairs worked out from the raw data without the generator's own formulas."""
     d, qs = u["data"], u["questions"]
@@ -56,7 +70,9 @@ def independent_keys(u):
         half = d["Veq"] / 2
         i = min(range(len(d["Vb"])), key=lambda i: abs(d["Vb"][i] - half))
         steepest = max(range(20, len(d["Vb"])), key=lambda i: d["pH"][i] - d["pH"][i - 1])
-        return [(1, d["Cb"] * d["Vb"][steepest] / d["Va"]), (2, d["pH"][i])]
+        return [(1, d["Cb"] * d["Vb"][steepest] / d["Va"]), (2, d["pH"][i]), (3, indicator(u))]
+    if u["type"] == "structures" and "donors" in qs[0]["stem"]:
+        return [(1, ["I", "II", "III", "IV"][max(range(4), key=lambda i: hydrogens_on_n_or_o(d["smiles"][i]))])]
     return []
 
 
@@ -92,6 +108,25 @@ def many_versions(make_unit, selfcheck, versions, tmp):
     expect(len(set(modes)) == 6, f"a set repeated a version: {sorted(modes)}")
 
 
+def fair_letters(make_unit, tmp):
+    """No letter may be a better guess than the others, over all types and within each one (figures are not drawn)."""
+    modules = [make_unit.s3_graphs, make_unit.s3_graphs2, make_unit.s3_diagrams, make_unit.s3_genetics, make_unit.s3_systems]; saves = [m.save for m in modules]
+    for m in modules:
+        m.save = lambda *a, **k: []
+    whole = collections.Counter()
+    for t in make_unit.WEIGHTS:
+        versions = make_unit.VARIANTS.get(t, [None]); one = collections.Counter()
+        for variant, seed in itertools.product(versions, range(FIRST * 1000, FIRST * 1000 + max(4, 40 // len(versions)))):
+            one.update(q.answer for q in make_unit.make(t, seed, os.path.join(tmp, "letters"), variant=variant).questions if q.key_value is not None)
+            plt.close("all")
+        whole += one; n = sum(one.values())
+        expect(n < 40 or max(one.values()) < 0.5 * n, f"{t}: number answers lean to one letter {dict(one)}")
+    n = sum(whole.values())
+    expect(all(0.2 < whole[x] / n < 0.3 for x in "ABCD"), f"number answers lean to one letter: {dict(whole)}")
+    for m, save in zip(modules, saves):
+        m.save = save
+
+
 def section3(tmp):
     make_unit, selfcheck, present = load("gamsat-s3-graphs", "make_unit", "selfcheck", "present")
     versions = [(t, v) for t in make_unit.WEIGHTS for v in make_unit.VARIANTS.get(t, [None])]
@@ -105,6 +140,7 @@ def section3(tmp):
                 values = sorted(map(selfcheck.number, q["options"]))
                 expect(all(b - a >= 0.075 * max(abs(a), abs(b)) for a, b in zip(values, values[1:])), f"{where} Q{i}: options too close {q['options']}")
         compare(selfcheck, u, independent_keys(u), where)
+    fair_letters(make_unit, tmp)
     many_versions(make_unit, selfcheck, [v for v in versions if v[1]], tmp)
     work, out = os.path.join(tmp, "graph_options_cbt_%d" % FIRST), os.path.join(tmp, "shown")
     open(os.path.join(work, "stale.png"), "w").close()

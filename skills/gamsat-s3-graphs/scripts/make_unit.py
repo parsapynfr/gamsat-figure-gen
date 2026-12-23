@@ -13,6 +13,7 @@ Run selfcheck.py on the folder before showing anything.
 import argparse, os, random, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import s3_diagrams, s3_genetics, s3_graphs, s3_graphs2, s3_systems
+import unit
 from unit import write_unit
 
 WEIGHTS = {"table_kinetics": 14, "structures": 8, "flow_feedback": 9, "multiseries_line": 9, "decay_points": 7, "free_body": 6,
@@ -36,6 +37,7 @@ def make(type_, seed, out, style="cbt", first_q=1, variant=None):
     name = f"gen_{type_}"
     generator = next(getattr(m, name) for m in (s3_graphs, s3_graphs2, s3_diagrams, s3_genetics, s3_systems) if hasattr(m, name))
     os.makedirs(out, exist_ok=True)
+    unit.position.seed(f"{type_} {variant} {seed}")
     u = generator(random.Random(seed), out, style, **({"variant": variant} if variant else {}))
     u.seed, u.style = seed, style
     write_unit(u, out, first_q)

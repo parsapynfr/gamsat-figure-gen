@@ -55,13 +55,15 @@ def gen_circuit(rng, out, style):
              formulas=["R_series = R₁ + R₂ + …        1/R_parallel = 1/R₁ + 1/R₂ + …        V = IR"], figures=[(f1, "Figure 1")],
              data=data, render_issues=iss, style=style)
     u.questions.append(numeric_q("The current supplied by the cell is closest to",
-        I, [(E / (R1 + R2 + R3 + r), "added R₂ and R₃ in series"), (E / (R1 + Rp), "ignored the internal resistance"), (E / R1, "used R₁ only")],
+        I, [(E / (R1 + R2 + R3 + r), "added R₂ and R₃ in series"), (E / (R1 + Rp), "ignored the internal resistance"), (E / R1, "used R₁ only"),
+             (E / (R1 + R2 + r), "left out R₃"), (E / (R1 + R3 + r), "left out R₂"), (E / (Rp + r), "left out R₁")],
         2, "A", skill="rearrange formula", topic="physics – electricity",
         solution=f"R₂∥R₃ = {Rp:.2f} Ω; total = {R1:g} + {Rp:.2f} + {r:g} = {Rt:.2f} Ω; I = {E:g}/{Rt:.2f} = {I:.2f} A.",
         shortcut="Parallel pair is smaller than the smaller resistor; total ≈ a few ohms.",
         recompute="data['E']/(data['R1']+data['R2']*data['R3']/(data['R2']+data['R3'])+data['r'])"))
     u.questions.append(numeric_q("The current through R₂ is closest to",
-        I2, [(I * R2 / (R2 + R3), "shared current in proportion to resistance instead of inversely"), (I, "gave the total current"), (I / 2, "split current equally")],
+        I2, [(I * R2 / (R2 + R3), "shared current in proportion to resistance instead of inversely"), (I, "gave the total current"), (I / 2, "split current equally"),
+             (I2 / 2, "halved the current twice"), (E / (R1 + R2 + R3 + r), "treated all of the resistors as in series"), (E / R2, "put the whole e.m.f. across R₂"), (E / (R2 + r), "left out R₁")],
         2, "A", skill="rearrange formula", topic="physics – electricity",
         solution=f"Current divides inversely with resistance: I₂ = I × R₃/(R₂ + R₃) = {I:.2f} × {R3:g}/{R2+R3:g} = {I2:.2f} A.",
         shortcut="More current takes the smaller resistor.",
@@ -96,13 +98,15 @@ def gen_ray_optics(rng, out, style):
               "For a thin lens, with u the object distance and v the image distance (both positive for a real object and real image):",
               formulas=["1/f = 1/u + 1/v        magnification m = v/u"], figures=[(f1, "Figure 1")], data=data, render_issues=iss, style=style)
     un.questions.append(numeric_q("The distance from the lens to the image is closest to",
-        v, [(1 / (1 / f + 1 / u_), "added the reciprocals instead of subtracting"), (u_ - f, "subtracted distances"), (f, "assumed the image forms at the focal point")],
+        v, [(1 / (1 / f + 1 / u_), "added the reciprocals instead of subtracting"), (u_ - f, "subtracted distances"), (f, "assumed the image forms at the focal point"),
+             (u_, "assumed that the image is as far away as the object"), (u_ + f, "added the distances"), (2 * f, "assumed that the image is always at twice the focal length"), (2 * v, "gained a factor of two")],
         1, "cm", skill="rearrange formula", topic="physics – optics",
         solution=f"1/v = 1/{f:g} – 1/{u_:g} → v = {v:.1f} cm.",
         shortcut="If u = 2f, v = 2f; further objects give images between f and 2f.",
         recompute="1/(1/data['f']-1/data['u'])"))
     un.questions.append(numeric_q("The magnification of the image is closest to",
-        M, [(1 / M, "used u/v"), (M * 2, "doubled"), (v - u_, "subtracted distances") if v > u_ else (u_ / f, "divided u by f")],
+        M, [(1 / M, "used u/v"), (M * 2, "doubled"), (v - u_, "subtracted distances") if v > u_ else (u_ / f, "divided u by f"),
+             (M / 2, "halved"), (f / u_, "divided f by u"), (v / f, "divided v by f"), (M ** 2, "squared the ratio")],
         2, "", skill="rearrange formula", topic="physics – optics",
         solution=f"m = v/u = {v:.1f}/{u_:g} = {M:.2f}.", shortcut="Image farther than object → enlarged.",
         recompute="(1/(1/data['f']-1/data['u']))/data['u']"))
@@ -138,12 +142,14 @@ def gen_free_body(rng, out, style):
              f"and friction F acting up the slope, where F = μN and μ = {mu}. Take g = 9.8 m s⁻²; sin {th}° = {math.sin(t):.2f}, cos {th}° = {math.cos(t):.2f}.",
              figures=[(f1, "Figure 1")], data=data, render_issues=iss, style=style)
     u.questions.append(numeric_q("The normal force on the crate is closest to",
-        N, [(m * g, "used the full weight"), (m * g * math.sin(t), "used sin instead of cos"), (N * mu, "gave the friction force")],
+        N, [(m * g, "used the full weight"), (m * g * math.sin(t), "used sin instead of cos"), (N * mu, "gave the friction force"),
+             (N / g, "left out g"), (m * g / math.cos(t), "divided by cos instead of multiplying"), (m * g * (math.cos(t) + math.sin(t)), "added the two components of the weight")],
         1, "N", skill="rearrange formula", topic="physics – mechanics",
         solution=f"N = mg cos θ = {m:g} × 9.8 × {math.cos(t):.2f} = {N:.1f} N.", shortcut="N is a bit less than mg for a shallow slope.",
         recompute="data['m']*data['g']*math.cos(math.radians(data['th']))"))
     u.questions.append(numeric_q("The acceleration of the crate down the slope is closest to",
-        a, [(g * math.sin(t), "ignored friction"), (g * (math.sin(t) + mu * math.cos(t)), "added friction"), (a * m, "gave a force, not acceleration")],
+        a, [(g * math.sin(t), "ignored friction"), (g * (math.sin(t) + mu * math.cos(t)), "added friction"), (a * m, "gave a force, not acceleration"),
+             (a / m, "divided by the mass, which has already cancelled"), (g * math.sin(t) * mu, "multiplied by μ instead of subtracting friction"), (g * mu * math.cos(t), "gave the slowing effect of friction only"), (a / 2, "lost a factor of two")],
         2, "m s⁻²", skill="rearrange formula", topic="physics – mechanics",
         solution=f"a = g(sin θ – μ cos θ) = 9.8({math.sin(t):.2f} – {mu}×{math.cos(t):.2f}) = {a:.2f} m s⁻².",
         shortcut="Mass cancels; it is g × (sin – μ cos).",
@@ -166,14 +172,17 @@ def gen_structures(rng, out, style):
         from rdkit.Chem import Draw, rdMolDescriptors
     except ImportError as e:
         raise RuntimeError("RDKit not installed: use the hand-drawn SVG route in references/svg-fallback.md") from e
-    picks = rng.sample(MOLS, 4); mols = [Chem.MolFromSmiles(s) for _, s in picks]
+    while True:  # one molecule must have the most donors
+        picks = rng.sample(MOLS, 4); mols = [Chem.MolFromSmiles(s) for _, s in picks]
+        donors = [rdMolDescriptors.CalcNumLipinskiHBD(m) for m in mols]
+        if donors.count(max(donors)) == 1:
+            break
     opts = Draw.MolDrawOptions(); opts.useBWAtomPalette(); opts.legendFontSize = 18; opts.bondLineWidth = 2
     img = Draw.MolsToGridImage(mols, molsPerRow=2, subImgSize=(300, 240), legends=["I", "II", "III", "IV"], drawOptions=opts)
     page = Image.new("L", (img.width, img.height + 40), 255); page.paste(img.convert("L"))
     ImageDraw.Draw(page).text((img.width / 2, img.height + 18), "Figure 1", fill=0, anchor="mm",
                               font=ImageFont.truetype(findfont("DejaVu Sans:bold"), 24))
     f1 = os.path.join(out, "figure1.png"); page.save(f1)
-    donors = [rdMolDescriptors.CalcNumHBD(m) for m in mols]
     stereo = [len(Chem.FindMolChiralCenters(m, includeUnassigned=True, useLegacyImplementation=False)) for m in mols]
     data = {"smiles": [s for _, s in picks], "names": [n for n, _ in picks], "donors": donors, "stereocentres": stereo}
     u = Unit("structures", "Small molecules in a drug-screening library", "chemistry – organic structure",
@@ -181,15 +190,14 @@ def gen_structures(rng, out, style):
              "In this unit a hydrogen-bond donor is an O–H or N–H group (each such H counts once), and a stereocentre is a carbon atom bonded to four different groups.",
              figures=[(f1, "Figure 1")], data=data, style=style)
     rom = ["I", "II", "III", "IV"]
-    best = max(range(4), key=lambda i: (donors[i], -i))
-    if donors.count(donors[best]) == 1:
-        u.questions.append(text_q(rng, "Which molecule has the largest number of hydrogen-bond donors?",
-            rom[best], [(rom[i], f"has {donors[i]} donor H atoms") for i in range(4) if i != best], sort="roman",
-            skill="apply rule", topic="chemistry – organic structure",
-            solution="Count O–H and N–H hydrogens: " + ", ".join(f"{r} {d}" for r, d in zip(rom, donors)) + ".",
-            shortcut="NH₂ counts twice; ring N–H counts once; C=O counts zero.",
-            recompute=f"['I','II','III','IV'][max(range(4), key=lambda i:(data['donors'][i],-i))]"))
-    j = rng.randrange(4)
+    best = donors.index(max(donors))
+    u.questions.append(text_q(rng, "Which molecule has the largest number of hydrogen-bond donors?",
+        rom[best], [(rom[i], f"has {donors[i]} donor H atoms") for i in range(4) if i != best], sort="roman",
+        skill="apply rule", topic="chemistry – organic structure",
+        solution="Count O–H and N–H hydrogens: " + ", ".join(f"{r} {d}" for r, d in zip(rom, donors)) + ".",
+        shortcut="NH₂ counts twice; ring N–H counts once; C=O counts zero.",
+        recompute=f"['I','II','III','IV'][max(range(4), key=lambda i:(data['donors'][i],-i))]"))
+    j = rng.choices(range(4), weights=[1 + 2 * s for s in stereo])[0]  # half of the library has none, and 0 can only be option A
     u.questions.append(numeric_q(f"The number of stereocentres in molecule {rom[j]} is",
         stereo[j], [(stereo[j] + 1, "counted a carbon with two identical groups"), *([(stereo[j] - 1, "missed one")] if stereo[j] else []), (stereo[j] + 2, "counted every carbon bearing a heteroatom"),
                     (stereo[j] + 3, "counted ring carbons")],
@@ -200,7 +208,7 @@ def gen_structures(rng, out, style):
     u.questions.append(numeric_q("How many of the four molecules can exist as a pair of mirror-image isomers that are not superimposable?",
         total, [(k, "missed a stereocentre" if k < total else "assumed every molecule is chiral" if k == 4 else "counted a molecule without a stereocentre")
                 for k in (total + 1, total - 1, 4, 0, 3, 2) if 0 <= k <= 4],
-        0, "", skill="apply rule", topic="chemistry – organic structure",
+        0, "", top=4, skill="apply rule", topic="chemistry – organic structure",
         solution="A molecule with a stereocentre is chiral unless it is meso; stereocentres here: " + ", ".join(f"{r} {s}" for r, s in zip(rom, stereo)) + " (none here are meso).",
         shortcut="Count molecules with at least one stereocentre.", recompute="sum(1 for s in data['stereocentres'] if s>=1)"))
     return u

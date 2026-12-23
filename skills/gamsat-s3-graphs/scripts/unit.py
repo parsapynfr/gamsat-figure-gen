@@ -5,7 +5,7 @@ a reasoning-skill tag, a topic tag, a worked solution, a fast estimation shortcu
 a `recompute` expression over `data` (numpy as np) that selfcheck.py evaluates against the saved raw data.
 figures = [(path, caption)]; tables = [(caption, header, rows, footnote)].
 """
-import json, os
+import json, math, os, random, re
 from dataclasses import dataclass, field, asdict
 
 SKILLS = ["read-off", "interpolate/extrapolate", "gradient/area", "rearrange formula", "unit conversion",
@@ -64,27 +64,38 @@ def fmt_num(v, dp):
     return f"{v:.{dp}f}".replace("-", "–")
 
 
-def _apart(v, opts, dp):
-    """Options within 8 % of each other can't be told apart by estimating, so v must clear every chosen option."""
-    return all(fmt_num(v, dp) != fmt_num(o, dp) and abs(v - o) >= 0.08 * max(abs(v), abs(o)) for o, _ in opts)
+def _apart(v, opts, dp, gap):
+    """Options too close together can't be told apart by estimating, so v must clear every chosen option."""
+    return all(fmt_num(v, dp) != fmt_num(o, dp) and abs(v - o) >= gap * max(abs(v), abs(o)) for o, _ in opts)
 
 
-def numeric_q(stem, correct, wrongs, dp, unit, **kw):
-    """Four numeric options in ascending order. wrongs: [(value, why)] in order of preference; any too close to
-    another option is dropped and replaced by a factor-of-two slip, then by scaled arithmetic slips.
-    dp = decimal places, or "sci" for scientific notation."""
-    opts = [(correct, None)]
-    for v, why in list(wrongs) + [(correct / 2, "lost a factor of two"), (correct * 2, "doubled by mistake")]:
-        if _apart(v, opts, dp):
-            opts.append((v, why))
-        if len(opts) == 4:
-            break
-    k = 1
-    while len(opts) < 4:
-        v = correct * (1 + 0.5 * k) if correct else k
-        if _apart(v, opts, dp):
-            opts.append((v, "arithmetic slip"))
-        k += 1
+position = random.Random()  # where the key of a numeric question lands; make_unit seeds it
+
+
+def _slips(stem, correct, dp, unit, top):
+    """Plain slips for a side that has too few believable mistakes: [(value, why)]."""
+    if not unit and re.search("robability|raction of", stem):
+        ladder = [1 / 4, 1 / 2, 3 / 4, 1 / 8, 3 / 8, 5 / 8, 7 / 8, 1 / 16, 3 / 16, 1 / 32, 3 / 32, 0.0, 1.0]
+        return [(v, f"counts too {'few' if v < correct else 'many'} of the possible outcomes") for v in ladder]
+    if not unit and dp == 0 and correct <= 12:
+        return [(v, f"is {abs(v - correct):g} too {'few' if v < correct else 'many'}") for d in (1, 2, 3) for v in (correct - d, correct + d) if 0 <= v <= (top or v)]
+    names = {0.5: "loses a factor of two", 2: "gains a factor of two", 0.7: "rounds down too far in the working", 1.5: "rounds up too far in the working", 0.25: "loses a factor of two twice", 3: "gains a factor of three"}
+    return [(correct * f, why) for f, why in names.items() if correct * f < (top or (100 if unit == "%" else math.inf))]
+
+
+def numeric_q(stem, correct, wrongs, dp, unit, top=None, gap=0.08, **kw):
+    """Four numeric options in ascending order. The key's position is drawn at random first, so that no letter is likelier
+    than another; then mistakes are taken from below and above it. wrongs: [(value, why)], best first: give at least three
+    on each side where the subject allows it, because plain slips fill any gap. dp = decimal places, or "sci"; top = largest possible value;
+    gap = smallest relative distance between options: use 0.2 when the answer is read from a graph."""
+    sides = [], []
+    for v, why in list(wrongs) + _slips(stem, correct, dp, unit, top):
+        side = sides[int(v > correct)]
+        if len(side) < 3 and _apart(v, side + [(correct, None)], dp, gap):
+            side.append((v, why))
+    below, above = sides
+    n = position.choice([n for n in range(4) if n <= len(below) and 3 - n <= len(above)])
+    opts = below[:n] + [(correct, None)] + above[:3 - n]
     opts.sort(key=lambda o: o[0])
     texts = [f"{fmt_num(v, dp)}{(' ' + unit) if unit else ''}" for v, _ in opts]
     ans = LETTERS[[w for _, w in opts].index(None)]
@@ -96,12 +107,9 @@ ROMAN = {"I": 1, "II": 2, "III": 3, "IV": 4}
 
 
 def text_q(rng, stem, correct, wrongs, keep_order=False, sort=None, **kw):
-    """Verbal options; wrongs: [(text, why)]. Shuffled by default; sort='num' or 'roman' orders the options
-    (ACER lists numbers ascending and I–IV in order); keep_order keeps the given order (caller sets the key)."""
+    """Verbal options; wrongs: [(text, why)]. Shuffled by default; sort='roman' puts I–IV in order; keep_order keeps the given order (caller sets the key)."""
     items = [(correct, None)] + list(wrongs[:3])
-    if sort == "num":
-        items.sort(key=lambda t: float(t[0]))
-    elif sort == "roman":
+    if sort == "roman":
         items.sort(key=lambda t: ROMAN[t[0]])
     elif not keep_order:
         rng.shuffle(items)

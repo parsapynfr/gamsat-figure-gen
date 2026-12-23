@@ -82,10 +82,12 @@ def complete_dominance(rng, out, style):
                [het], [het], lambda g: dom if a in g else rec)
     u.questions = [
         _num(u, f"One of the {dom} offspring is chosen at random. The probability that it is heterozygous is closest to", share(f"g == '{het}'", f"p == '{dom}'"),
-             [(0.5, f"counts the {rec} cell, which has already been ruled out"), (0.75, f"gives the fraction of all offspring that are {dom}"), (0.25, "gives the fraction that are homozygous dominant")],
+             [(0.5, f"counts the {rec} cell, which has already been ruled out"), (0.75, f"gives the fraction of all offspring that are {dom}"), (0.25, "gives the fraction that are homozygous dominant"),
+             (1.0, "assumes that all of them carry the recessive allele"), (1 / 3, "gives the fraction that are homozygous")],
              f"Three of the four cells are {dom}: one {a}{a} and two {het}. So 2 of 3 are heterozygous.", "Cross out the recessive cell first, then count."),
         _num(u, f"The probability that the first {n} offspring are all {dom} is closest to", f"({share(f'p == {dom!r}')}) ** {n}",
-             [(0.75, "gives the chance for one offspring"), (0.25 ** n, f"gives the chance that all are {rec}"), (1 - 0.25 ** n, f"gives the chance that at least one is {dom}")],
+             [(0.75, "gives the chance for one offspring"), (0.25 ** n, f"gives the chance that all are {rec}"), (1 - 0.25 ** n, f"gives the chance that at least one is {dom}"),
+             (0.5 ** n, "uses the chance for a heterozygote"), (1 - 0.75 ** n, f"gives the chance that at least one is {rec}")],
              f"Each offspring is independent: (3/4)^{n} = {0.75 ** n:.3f}.", "'All' means multiply the separate chances.", 3),
         _text(rng, f"A {dom} animal of unknown genotype is mated with a {rec} animal and produces {k} offspring, all {dom}. Which conclusion is best supported?",
               f"The parent is probably {a}{a}, but it could still be {het}.",
@@ -109,7 +111,8 @@ def incomplete_dominance(rng, out, style):
         _ratio(rng, u, f"The expected ratio of {red} : {pink} : {white} offspring from the cross in Figure 1 is", [red, pink, white], [w for w in pool if w[0] != key],
                f"Fill in the cells: RW × {other} gives {', '.join(g for g, _ in u.data['cells'])}, which is {key}.", "With incomplete dominance the genotype ratio is the phenotype ratio."),
         _num(u, f"Two {pink} plants are crossed. The probability that the first {n} offspring are all {pink} is closest to", f"({share(f'p == {pink!r}', cells='selfed')}) ** {n}",
-             [(0.5, "gives the chance for one offspring"), (0.25 ** n, "uses the chance of a homozygote"), (0.75 ** n, "uses the 3 : 1 ratio of complete dominance")],
+             [(0.5, "gives the chance for one offspring"), (0.25 ** n, "uses the chance of a homozygote"), (0.75 ** n, "uses the 3 : 1 ratio of complete dominance"),
+             (1 - 0.5 ** n, f"gives the chance that at least one is not {pink}")],
              f"Half of the offspring of RW × RW are RW, so the chance is (1/2)^{n} = {0.5 ** n:.3f}.", "Multiply one half by itself.", 3),
         _text(rng, "Which observation is the best evidence that the alleles stay separate and do not blend permanently?", f"Crossing two {pink} plants gives some {red} and some {white} offspring.",
               [(f"Crossing {red} with {white} gives only {pink} offspring.", "permanent blending predicts this as well"), (f"Crossing two {white} plants gives only {white} offspring.", "both ideas predict this"),
@@ -130,7 +133,8 @@ def lethal_allele(rng, out, style):
                [("3 : 1", f"counts the {a}{a} embryos, which die"), ("1 : 1", f"is the ratio for {odd} × {usual}"), ("1 : 2", "reverses the two groups")],
                f"Of the four cells, {a}{a} is lost. The survivors are 2 {het} : 1 {a.lower()}{a.lower()}.", "Delete the lethal cell, then read the ratio."),
         _num(u, f"Crosses between {usual} animals give {litter:g} young per {young} on average. If nothing else affects survival, the mean {young} from {odd} × {odd} crosses is closest to", f"data['litter'] * {share('p != %r' % 'dies')}",
-             [(litter, "forgets the embryos that die"), (litter / 2, f"removes the {het} embryos instead"), (litter / 4, "keeps only the lethal class")],
+             [(litter, "forgets the embryos that die"), (litter / 2, f"removes the {het} embryos instead"), (litter / 4, "keeps only the lethal class"),
+             (litter * 2 / 3, "uses the 2 : 1 ratio as the share that survives"), (litter * 1.25, "adds the lost quarter instead of removing it"), (litter * 4 / 3, "divides by 3/4 instead of multiplying")],
              f"One quarter of the embryos die, so {litter:g} × 3/4 = {litter * .75:g}.", "A 2 : 1 ratio and a litter one quarter smaller go together.", dp=1),
         _text(rng, f"A breeder cannot produce a true-breeding {odd} strain. The best explanation is that", f"every living {odd} animal is heterozygous.",
               [(f"the {odd} allele mutates back in each generation.", "the ordinary 2 : 1 ratio needs no mutation"), (f"{odd} animals are infertile.", "they produced the offspring in this cross"),
@@ -176,10 +180,12 @@ def x_linked(rng, out, style):
     all_carry = father == d
     u.questions = [
         _num(u, "The probability that the couple's next child is an affected boy is closest to", share("p == 'affected son'"),
-             [(0.5, "gives the chance once the child is known to be a boy"), (0.125, "halves once more for sex, which the Y chromosome has already decided"), (0.75, "counts every cell except this one")],
+             [(0.5, "gives the chance once the child is known to be a boy"), (0.125, "halves once more for sex, which the Y chromosome has already decided"), (0.75, "counts every cell except this one"),
+             (0.0, "assumes that a boy cannot inherit the allele")],
              f"One of the four cells is {d}Y.", "The four cells already include sex.", dp=3),
         _num(u, "The probability that an unaffected daughter of this couple is a carrier is closest to", share(f"'{d}' in g", "p == 'unaffected daughter'"),
-             [(2 / 3, "applies the 2 in 3 rule for an autosomal gene"), (0.25, "counts sons as well as daughters"), (0.5 if all_carry else 1.0, "uses the wrong X chromosome from the father"), (0.75, "uses a 3 : 1 ratio")],
+             [(2 / 3, "applies the 2 in 3 rule for an autosomal gene"), (0.25, "counts sons as well as daughters"), (0.5 if all_carry else 1.0, "uses the wrong X chromosome from the father"), (0.75, "uses a 3 : 1 ratio"),
+             (1 / 3, "counts the unaffected son as well"), (0.0, "assumes that only sons can receive the allele")],
              f"Unaffected daughters are {'always ' + D + d + ', because the father gives every daughter ' + d if all_carry else D + D + ' or ' + D + d + ' in equal numbers'}.", "Look only at the unaffected daughters' cells."),
         _text(rng, "An affected woman has children with an unaffected man. Which outcome is expected?", "All sons are affected and all daughters are carriers.",
               [("Half of the sons and half of the daughters are affected.", "is the result for a carrier woman and an affected man"), ("All children are unaffected carriers.", "sons have one X, so they cannot be unaffected carriers"),
@@ -237,11 +243,13 @@ def incomplete_penetrance(rng, out, style):
     u.data["penetrance"] = pen; at_risk = share("p == 'at risk'")
     u.questions = [
         _num(u, "The probability that a child of this couple develops the disorder is closest to", f"{at_risk} * data['penetrance']",
-             [(0.5, "gives the chance of inheriting A, not of being affected"), (pen, "assumes that every child inherits A"), ((1 - pen) / 2, "gives the chance of having A and staying healthy")],
+             [(0.5, "gives the chance of inheriting A, not of being affected"), (pen, "assumes that every child inherits A"), ((1 - pen) / 2, "gives the chance of having A and staying healthy"),
+             (pen / 4, "treats the allele as recessive"), (1 - pen / 2, "gives the chance of staying healthy")],
              f"Inherit A: 1/2. Then develop the disorder: {pen:g}. Together {pen / 2:.2f}.", "Two steps, so multiply."),
         _num(u, "One of their adult children is healthy and is past the age at which the disorder appears. The probability that this person carries A is closest to",
              f"{at_risk} * (1 - data['penetrance']) / (1 - {at_risk} * data['penetrance'])",
-             [(0.5, "ignores the information that the person is healthy"), ((1 - pen) / 2, "forgets to divide by the chance of being healthy"), (1 - pen, "assumes that the person has A"), (pen / 2, "gives the chance of being affected")],
+             [(0.5, "ignores the information that the person is healthy"), ((1 - pen) / 2, "forgets to divide by the chance of being healthy"), (1 - pen, "assumes that the person has A"), (pen / 2, "gives the chance of being affected"),
+             ((1 - pen) * pen / 2, "multiplies by the chance of being affected as well"), ((1 - pen) / 4, "halves twice for inheritance")],
              f"Healthy with A: 1/2 × {1 - pen:.1f} = {(1 - pen) / 2:.2f}. Healthy in total: {(1 - pen) / 2:.2f} + 0.50 = {1 - pen / 2:.2f}. Divide: {(1 - pen) / 2 / (1 - pen / 2):.2f}.", "Imagine 100 children: count the healthy ones, then the carriers among them."),
         _text(rng, "A healthy man has an affected mother and an affected daughter. His partner has no family history. The best explanation is that he", "carries A but does not show its effect.",
               [("has a new mutation that only his daughter shows.", "his affected mother already explains where the allele came from"), ("is homozygous for a recessive allele.", "the disorder is caused by a dominant allele"), ("inherited the disorder on his Y chromosome.", "his mother and daughter have no Y chromosome")],
@@ -288,13 +296,16 @@ def linkage(rng, out, style):
     rf = 100 * 2 * rec / total; new = f"(data['counts']['{a + bl}'] + data['counts']['{al + b}'])"
     u.questions = [
         _num(u, "The recombination frequency between the two genes is closest to", f"100 * {new} / data['total']",
-             [(rf / 2, "counts only one of the two recombinant classes"), (100 - rf, "counts the parental classes"), (rf * 2, "doubles the recombinant classes"), (50, "is the value for unlinked genes")],
+             [(rf / 2, "counts only one of the two recombinant classes"), (100 - rf, "counts the parental classes"), (rf * 2, "doubles the recombinant classes"), (50, "is the value for unlinked genes"),
+             (100 * rf / (100 - rf), "divides by the parental classes only"), (rf / 4, "halves once too often")],
              f"The new combinations are {a + bl} and {al + b}: ({counts[a + bl]} + {counts[al + b]}) / {total} = {rf:.0f} %.", "The two smallest classes are the recombinants.", dp=0, unit="%", skill="read-off"),
         _num(u, "If the genes were on different chromosomes, the number of offspring expected in each class would be closest to", "data['total'] / 4",
-             [(total / 2, "allows for two classes only"), (total / 16, "uses the 16 cells of a cross between two double heterozygotes"), (total * 3 / 4, "uses a 3 : 1 ratio")],
+             [(total / 2, "allows for two classes only"), (total / 16, "uses the 16 cells of a cross between two double heterozygotes"), (total * 3 / 4, "uses a 3 : 1 ratio"),
+             (min(counts.values()), "gives the smallest number in Figure 1"), (total * 3 / 16, "uses the 9 : 3 : 3 : 1 ratio"), (max(counts.values()), "gives the largest number in Figure 1")],
              f"Independent genes give the four kinds of gamete in equal numbers: {total} / 4 = {total // 4}.", "Four equally likely gametes.", dp=0),
         _num(u, f"Another {a}{al}{b}{bl} individual received {a}{bl} from one parent and {al}{b} from the other. The percentage of its gametes that are {a}{b} is closest to", f"100 * {new} / data['total'] / 2",
-             [((100 - rf) / 2, f"treats {a}{b} as a parental combination"), (rf, f"counts both recombinant classes, {a}{b} and {al}{bl}"), (25, "assumes independent assortment"), (50, "treats all gametes as either {} or {}".format(a + b, al + bl))],
+             [((100 - rf) / 2, f"treats {a}{b} as a parental combination"), (rf, f"counts both recombinant classes, {a}{b} and {al}{bl}"), (25, "assumes independent assortment"), (50, "treats all gametes as either {} or {}".format(a + b, al + bl)),
+             (rf / 4, "halves once too often")],
              f"Now {a}{b} is a recombinant. Recombinants make up {rf:.0f} % of gametes, shared equally by {a}{b} and {al}{bl}: {rf / 2:.0f} %.", "First decide which gametes are parental in this individual.", dp=0, unit="%")]
     return u
 
@@ -387,13 +398,16 @@ def polygenic(rng, out, style):
     u.data |= {"base": base, "step": step}
     u.questions = [
         _num(u, "The fraction of offspring that are the same height as the parents is closest to", share(f"{caps} == 2"),
-             [(0.25, "counts AaBb only and misses AAbb and aaBB"), (0.5, "assumes that half of the offspring match the parents"), (9 / 16, "counts plants with both dominant phenotypes")],
+             [(0.25, "counts AaBb only and misses AAbb and aaBB"), (0.5, "assumes that half of the offspring match the parents"), (9 / 16, "counts plants with both dominant phenotypes"),
+             (3 / 16, "counts only half of the matching cells"), (1 / 16, "counts one cell only"), (3 / 4, "uses the 3 : 1 ratio for one gene")],
              f"The parents have two adding alleles ({base + 2 * step} cm). Six of 16 cells have two: 4 AaBb, 1 AAbb and 1 aaBB.", "Count capital letters, not genotypes."),
         _num(u, "The height of an AABb plant is closest to", "data['base'] + 3 * data['step']",
-             [(base + 2 * step, "treats each gene as completely dominant"), (base + 4 * step, "counts four adding alleles"), (3 * step, f"forgets the {base} cm that every plant has"), (base + step, "counts one adding allele")],
+             [(base + 2 * step, "treats each gene as completely dominant"), (base + 4 * step, "counts four adding alleles"), (3 * step, f"forgets the {base} cm that every plant has"), (base + step, "counts one adding allele"),
+             (base + 6 * step, "counts each adding allele twice"), (3 * (base + step), f"adds the {base} cm three times")],
              f"{base} + 3 × {step} = {base + 3 * step} cm.", "Base plus the number of capitals times the step.", dp=0, unit="cm"),
         _num(u, f"A related grass has {genes} such genes with equal effects. A plant heterozygous for all of them is self-pollinated. The number of different heights expected among the offspring is", f"2 * {genes} + 1",
-             [(2 ** genes, "gives the number of kinds of gamete"), (3 ** genes, "gives the number of genotypes, many of which are equally tall"), (2 * genes, "forgets the plant with no adding alleles"), (4 ** genes, "gives the number of cells in the square")],
+             [(2 ** genes, "gives the number of kinds of gamete"), (3 ** genes, "gives the number of genotypes, many of which are equally tall"), (2 * genes, "forgets the plant with no adding alleles"), (4 ** genes, "gives the number of cells in the square"),
+             (genes + 1, "allows for the dominant phenotypes only"), (genes, "allows for one height for each gene")],
              f"The offspring have from 0 to {2 * genes} adding alleles: {2 * genes + 1} heights.", "Count from zero to twice the number of genes.", dp=0)]
     return u
 
@@ -520,11 +534,13 @@ def _pedigree_questions(rng, mode, people):
     hets = [(f, m) for (f, m), c in kids.items() if A(f) == A(m) and any(A(k) != A(f) for k in c)]
     if mode == "autosomal_recessive":
         for f, m in hets:
-            out.append(num(f"The probability that the next child of {f} and {m} is an affected girl is closest to", 1 / 8, [(1 / 4, "leaves out the chance that the child is a girl"), (1 / 2, "gives the chance of a girl only"), (3 / 8, "gives the chance of an unaffected girl")],
+            out.append(num(f"The probability that the next child of {f} and {m} is an affected girl is closest to", 1 / 8, [(1 / 4, "leaves out the chance that the child is a girl"), (1 / 2, "gives the chance of a girl only"), (3 / 8, "gives the chance of an unaffected girl"),
+             (1 / 16, "allows for the sex of the child twice")],
                            f"{f} and {m} are both Aa because they are unaffected and have an affected child. P(aa) × P(girl) = 1/4 × 1/2.", "An affected child fixes both parents as carriers.", 3))
             for k in kids[f, m]:
                 if not A(k) and k not in parent:
-                    out.append(num(f"The probability that {k} is a heterozygous carrier is closest to", 2 / 3, [(1 / 2, f"ignores that {k} is known to be unaffected"), (1 / 4, "gives the chance of being affected"), (1.0, "assumes certainty")],
+                    out.append(num(f"The probability that {k} is a heterozygous carrier is closest to", 2 / 3, [(1 / 2, f"ignores that {k} is known to be unaffected"), (1 / 4, "gives the chance of being affected"), (1.0, "assumes certainty"),
+             (3 / 4, "gives the chance of being unaffected"), (1 / 3, "gives the chance of having two normal alleles")],
                                    f"{f} and {m} are both Aa. Among their unaffected children AA : Aa is 1 : 2, so the chance is 2/3.", "The unaffected brother or sister of an affected person: 2/3."))
         forced = [k for k, p in people.items() if not A(k) and (any(A(c) for pair, cs in kids.items() if k in pair for c in cs) or p["father"] and (A(p["father"]) or A(p["mother"])))]
         must("Which individual must be heterozygous?", forced, [(k, "is affected, so homozygous recessive" if A(k) else "is unaffected and could have two normal alleles") for k in people if k not in forced],
@@ -533,20 +549,24 @@ def _pedigree_questions(rng, mode, people):
         forced = [k for k, p in people.items() if A(k) and (any(not A(c) for pair, cs in kids.items() if k in pair for c in cs) or p["father"] and not (A(p["father"]) and A(p["mother"])))]
         for k in forced:
             if k not in parent:
-                out.append(num(f"If {k} has a child with an unaffected partner, the probability that the child is affected is closest to", 1 / 2, [(1 / 4, "treats the allele as recessive"), (3 / 4, "assumes that both parents are heterozygous"), (1.0, f"assumes that {k} is homozygous")],
+                out.append(num(f"If {k} has a child with an unaffected partner, the probability that the child is affected is closest to", 1 / 2, [(1 / 4, "treats the allele as recessive"), (3 / 4, "assumes that both parents are heterozygous"), (1.0, f"assumes that {k} is homozygous"),
+             (0.0, "assumes that the child needs a copy from each parent"), (2 / 3, f"applies the 2 in 3 rule, but {k} is certain to be heterozygous")],
                                f"{k} has an unaffected parent, so must be Aa. Aa × aa gives 1/2.", "An affected person with an unaffected parent is heterozygous."))
         for f, m in hets:
             if A(f):
-                out.append(num(f"The probability that an affected child of {f} and {m} is homozygous is closest to", 1 / 3, [(1 / 4, "counts the unaffected children as well"), (1 / 2, "assumes that AA and Aa are equally common"), (2 / 3, "gives the chance of being heterozygous")],
+                out.append(num(f"The probability that an affected child of {f} and {m} is homozygous is closest to", 1 / 3, [(1 / 4, "counts the unaffected children as well"), (1 / 2, "assumes that AA and Aa are equally common"), (2 / 3, "gives the chance of being heterozygous"),
+             (3 / 4, "gives the chance of being affected"), (0.0, "assumes that affected people always have one normal allele")],
                                f"{f} and {m} have an unaffected child, so both are Aa. Among affected children AA : Aa is 1 : 2.", "Cross out aa, then count."))
         must("Which individual must be heterozygous?", forced, [(k, "is affected, but both parents are too, so could be homozygous" if A(k) and people[k]["father"] else "is affected but nothing rules out two copies" if A(k) else "is unaffected, so homozygous recessive") for k in people if k not in forced],
              "An affected person with an unaffected parent or an unaffected child must have one normal allele.", "Unaffected relatives reveal the hidden normal allele.")
     elif mode == "x_linked_recessive":
         for (f, m), c in kids.items():
             if not A(f) and not A(m) and any(A(k) for k in c):
-                out.append(num(f"The probability that the next son of {f} and {m} is affected is closest to", 1 / 2, [(1 / 4, "gives the chance before the sex is known"), (3 / 4, "gives the chance that a child is unaffected"), (1.0, "assumes that every son receives the allele")],
+                out.append(num(f"The probability that the next son of {f} and {m} is affected is closest to", 1 / 2, [(1 / 4, "gives the chance before the sex is known"), (3 / 4, "gives the chance that a child is unaffected"), (1.0, "assumes that every son receives the allele"),
+             (0.0, "assumes that a healthy father protects his sons"), (2 / 3, "applies the 2 in 3 rule for an autosomal gene")],
                                f"{m} has an affected son, so she is a carrier. Half of her sons receive the allele.", "The sex is given, so do not halve for it."))
-                out += [num(f"The probability that {k} is a carrier is closest to", 1 / 2, [(2 / 3, "applies the 2 in 3 rule for an autosomal gene"), (1 / 4, "counts sons as well as daughters"), (1.0, "assumes certainty")],
+                out += [num(f"The probability that {k} is a carrier is closest to", 1 / 2, [(2 / 3, "applies the 2 in 3 rule for an autosomal gene"), (1 / 4, "counts sons as well as daughters"), (1.0, "assumes certainty"),
+             (0.0, "assumes that a healthy girl cannot carry the allele"), (3 / 4, "gives the chance that a child of this couple is unaffected")],
                             f"{k} receives a normal X from her father and either X from her carrier mother {m}: 1/2.", "A daughter's phenotype tells us nothing here, because her father's X is normal.") for k in c if sex(k) == "F" and k not in parent]
         forced = [k for k, p in people.items() if sex(k) == "F" and not A(k) and (any(A(c) for pair, cs in kids.items() if k in pair for c in cs) or p["father"] and A(p["father"]))]
         must("Which individual must be a carrier?", forced, [(k, "is a male, and a male with the allele would be affected" if sex(k) == "M" and not A(k) else "is affected, not a carrier" if A(k) else "could have two normal alleles") for k in people if k not in forced],
@@ -558,14 +578,14 @@ def _pedigree_questions(rng, mode, people):
                 out.append(num(f"The probability that the next {who} of {f} and {m} is affected is closest to", value, [(1 / 2, "treats the gene as autosomal"), (1 / 4, "treats the allele as recessive"), (1 - value, f"gives the answer for a {'son' if who == 'daughter' else 'daughter'}")],
                                f"{f} gives his only X, with the allele, to every daughter and his Y to every son.", "Father's X goes to daughters only."))
             if A(m) and not A(f):
-                out.append(num(f"The probability that the next child of {f} and {m} is affected is closest to", 1 / 2, [(1.0, f"assumes that {m} has two copies"), (1 / 4, "treats the allele as recessive"), (3 / 4, "assumes that both parents carry the allele")],
+                out.append(num(f"The probability that the next child of {f} and {m} is affected is closest to", 1 / 2, [(1.0, f"assumes that {m} has two copies"), (1 / 4, "treats the allele as recessive"), (3 / 4, "assumes that both parents carry the allele"), (0.0, "assumes that only affected men pass the allele on")],
                                f"{m} has an unaffected mother, so she has one copy and passes it to half of her children of either sex.", "An affected mother with one copy: half of all children."))
         out.append(rule_out("An affected man has an unaffected daughter.", [("An affected woman has an unaffected son.", "is expected if she is heterozygous"), ("An affected man has an unaffected son.", "is expected, because sons receive his Y chromosome"), ("An affected woman has an affected daughter.", "is expected for half of her daughters")],
                             "An affected man has one X, and every daughter receives it."))
     elif mode == "y_linked":
         for (f, m), c in kids.items():
             if A(f):
-                out.append(num(f"The probability that the next child of {f} and {m} is affected is closest to", 1 / 2, [(1.0, "gives the chance once the child is known to be a boy"), (1 / 4, "treats the allele as recessive"), (0.0, "gives the chance for a girl")],
+                out.append(num(f"The probability that the next child of {f} and {m} is affected is closest to", 1 / 2, [(1.0, "gives the chance once the child is known to be a boy"), (1 / 4, "treats the allele as recessive"), (0.0, "gives the chance for a girl"), (3 / 4, "uses a 3 : 1 ratio")],
                                f"{f} passes his Y chromosome to every son and to no daughter. Half of all children are sons.", "Affected means male, so the chance is the chance of a boy."))
         out += [_text(rng, "The daughter of an affected man has sons with an unaffected man. Which outcome is expected?", "None of the sons is affected.", [("Half of the sons are affected.", "is the pattern when a woman carries an X-linked allele"), ("All of the sons are affected.", "would need an affected father"), ("Only the first son is affected.", "birth order does not matter")],
                       "She received no Y chromosome from her father, and her sons receive theirs from an unaffected man.", "Follow the Y chromosome: father to son only."),
