@@ -16,6 +16,7 @@ Shell variables may not survive between tool calls: set these at the start of ea
     WORK=/tmp/gamsat                 # scratch, hidden from the user; never write inside SKILL_DIR
     OUT=/mnt/user-data/outputs       # what the user sees; if it doesn't exist, use ./gamsat_out
 
+If `SKILL_DIR` comes out as `.`, the skill is still loading: wait a few seconds and run the line again.
 Use `python3` if `python` is not found. The scripts need numpy, matplotlib and Pillow.
 
 ## Workflow
@@ -46,6 +47,7 @@ Use `python3` if `python` is not found. The scripts need numpy, matplotlib and P
 
        python $SKILL_DIR/scripts/make_unit.py $WORK/u1.json --out $WORK/u1
 
+   For a later unit in the same reply, add `--first-q 3` (or whichever number comes next) so the numbering runs on.
    This writes the PNG(s), `unit.md` (no answers), and `answers.md` and `unit.json`, which hold the key. Mistakes in the
    spec are listed together; fix them and rerun.
 5. **Check before showing anything.**

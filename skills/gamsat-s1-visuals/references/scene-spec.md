@@ -61,6 +61,8 @@ stout · 5 curly hair, hooked nose · 6 fair side parting, thin · 7 long dark h
 stout. In a strip, give a returning character the same explicit `look` in every panel.
 
 **Check the mood against the key.** A sincere but oblivious speaker is `smile`; `smug` looks knowing and changes the answer.
+`tired` and `surprised` have open mouths, so in a captioned cartoon don't give them to someone who isn't the speaker
+unless they are meant to be trying to talk.
 
 ### Objects
 | kind | parameters (defaults) | notes |
