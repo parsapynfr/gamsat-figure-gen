@@ -9,9 +9,9 @@ A unit is one JSON file (no comments allowed inside it). Decide the concept and 
   "context": "The following cartoon appeared in a business magazine.",
   "cartoons": [
     {"caption": "Attendance at the mindfulness workshop is compulsory. It will run from six until midnight.",
-     "panels": [{"signature": "Wren",
-                 "elements": [{"kind": "person", "x": 2.2, "y0": 1.7, "s": 0.8, "arm": "point", "wear": ["tie"]},
-                              {"kind": "podium", "x": 2.2, "text": "HR"},
+     "panels": [{"setting": "office", "signature": "Wren",
+                 "elements": [{"kind": "person", "x": 1.9, "y0": 1.5, "s": 1.15, "look": 4, "mood": "smile", "arm": "point", "wear": ["tie"]},
+                              {"kind": "podium", "x": 2.15, "text": "HR"},
                               {"kind": "crowd", "x": 7.2, "n": 6, "mood": "tired"}],
                  "bubbles": []}]}
   ],
@@ -35,18 +35,42 @@ A unit is one JSON file (no comments allowed inside it). Decide the concept and 
 A unit needs at least one of `cartoons`, `chart`, `table` or `image`.
 
 ## Panel world
-x runs 0–10 left to right, y 0–7.5 upwards, floor at y = 1. A standing adult (`s` 1) is about 4.3 units tall. Use `s`
-0.7–0.9 for crowded scenes and 0.6 for children. Later elements are drawn in front. Every element needs `x`.
+x runs 0–10 left to right, y 0–7.5 upwards, floor at y = 1. A standing adult (`s` 1) is about 3.9 units tall.
+**Fill the frame:** use `s` 1.1–1.25 for one or two main figures, 0.7–0.9 for more, 0.6 for children. Later elements are
+drawn in front, so list a desk after the person behind it. Every element needs `x`.
 
+A panel takes `elements`, `bubbles`, `signature`, `floor` (default true) and `setting`: `office`, `clinic`, `street`, `home`,
+`classroom`, `stage` or `none` (default). A setting is a thin-lined room with only neutral things in it. Choose one unless
+emptiness is the point. **Add on purpose** anything a question will rest on (a clock, a second cup, a picture).
+
+### People
+`{"kind": "person", "x": 2.6, "pose": "slump", "mood": "worried", "look": 3, "arm": "head", "s": 1.2}`
+
+| parameter | values (default first) |
+|---|---|
+| `mood` | neutral, smile (open, sincere), smug (heavy lids, one brow up, half smile), worried, sad, tired, bored, frown, angry, surprised |
+| `pose` | stand, sit, slump (seated and hunched), lean (standing, bent forward), walk |
+| `arm`, `arm2` | down, point, up, hold, crossed, hips, head (hand to the face), reach (hand on a desk when sitting or leaning). `arm2` is the arm further from the reader |
+| `facing` | right, left |
+| `wear` | list of: tie, glasses, hat, cap, crown, beard, bald, long hair, dark coat, white coat, apron, dress |
+| `look` | which person it is, see below. Default: 0 for the first person listed in the panel, 1 for the second, … |
+| `s`, `y0`, `name` | size 1 · height of the feet 1 · label on the body |
+
+`look`: 0 spiky hair · 1 dark bob, striped dress · 2 short dark hair, long nose · 3 older, bun, spotted dress · 4 older, bald,
+stout · 5 curly hair, hooked nose · 6 fair side parting, thin · 7 long dark hair · 8 quiff, striped top · 9 older, fair hair,
+stout. In a strip, give a returning character the same explicit `look` in every panel.
+
+**Check the mood against the key.** A sincere but oblivious speaker is `smile`; `smug` looks knowing and changes the answer.
+
+### Objects
 | kind | parameters (defaults) | notes |
 |---|---|---|
-| `person` | `pose` stand/sit, `facing` right/left, `mood` neutral/smile/frown/worried/smug, `s` 1, `wear` [tie, glasses, hat, long hair, bald, dark coat, crown], `arm` down/point/up/hold, `y0` 1 (feet), `name` (label under the figure) | |
-| `desk` | `y` 1, `w` 2.2, `text` | text sits above the desk top |
+| `desk` | `y` 1, `w` 2.2, `text` | text sits on the front; top surface is at y 2.2 |
 | `chair` | `facing` | pair with a seated person at the same x |
 | `door` | `text` (door sign) | |
 | `sign` | `y` 4.5, `text`, `w`, `post` true | |
 | `window` | `y` 3.5, `w`, `h`, `night` false | night = black pane with moon |
-| `podium` | `text` | put the speaker at the same x with `y0` about 1.6 and `s` 0.8 |
+| `podium` | `text` | always in front; put the speaker at the same x with `y0` about 1.5 |
 | `ladder` | `h` 4.5 | success, hierarchy |
 | `scales` | `tilt` 0.3 (+ = left heavier), `left`, `right` labels | justice, trade-offs |
 | `money_bag` | `y`, `text` "$" | |
@@ -56,13 +80,20 @@ x runs 0–10 left to right, y 0–7.5 upwards, floor at y = 1. A standing adult
 | `tree`, `plant`, `bed`, `cliff` | `cliff` takes `side` | |
 | `box` | `y`, `w`, `h`, `text` | any labelled object |
 | `newspaper` | `y`, `text` (headline) | |
-| `crowd` | `n`, `w`, `mood` neutral/tired/angry/happy | the public, staff, voters |
+| `crowd` | `n` 6, `w` 4, `mood` (any mood, or happy), `facing` (towards the middle) | the public, staff, voters: varied people in two rows |
+| `clock` | `y` 5.6, `time` "10:10", `r` | |
+| `picture` | `y` 4.6, `w`, `h`, `subject` landscape/portrait/blank | |
+| `papers`, `cup` | `y` 2.3 | sit on a desk |
+| `bag`, `lamp`, `eye_chart` | | |
+| `sofa` | `w` 3.4 | list it before the person sitting on it |
+| `dog` | `facing` | |
 | `arrow` | `y`, `dx`, `dy`, `text` | all required except `text` |
 
 ## Bubbles and captions
 - `{"speaker": 0, "text": "…", "pos": [5, 6]}`: `speaker` counts the `person` elements from 0; `pos` is the bubble's centre
   and defaults to just above the speaker's head. At most 15 words, set in capitals automatically.
 - Prefer one caption (quotation marks are added) **or** 1–2 bubbles, not both.
+- The tail is short and points at the speaker, so keep the bubble within about 2 units of the head.
 - Two speakers need about 4 units between them, or different `pos` heights.
 
 ## Charts

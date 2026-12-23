@@ -5,12 +5,12 @@
 Writes the figure PNG(s), unit.md (context, passage, stimulus, questions — no answers), answers.md (key, why the key
 is right, why each distractor fails, skill tags) and unit.json. Then run selfcheck.py on the folder.
 """
-import argparse, inspect, json, os, sys, textwrap
+import argparse, inspect, json, os, re, sys, textwrap
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import matplotlib
 import numpy as np
 from PIL import Image
-from cartoon import OBJECTS, new_figure, person, render, save
+from cartoon import CHOICES, OBJECTS, SETTINGS, new_figure, person, render, save
 
 FORMATS = {"K1": "single-panel cartoon", "KS": "multi-panel strip", "KP": "paired cartoons", "KT": "cartoon with passage",
            "SG": "social-science graph", "ST": "social-science table", "CD": "conceptual diagram", "AB": "abstract system", "IM": "public-domain image"}
@@ -36,6 +36,8 @@ def problems(spec):
     for i, c in enumerate(spec.get("cartoons", []), 1):
         for j, panel in enumerate(c.get("panels", []), 1):
             where, people = f"cartoon {i} panel {j}", 0
+            if panel.get("setting", "none") not in SETTINGS:
+                out.append(f"{where}: unknown setting {panel['setting']!r} (use {', '.join(SETTINGS)})")
             for el in panel.get("elements", []):
                 kind = el.get("kind")
                 draw = person if kind == "person" else OBJECTS.get(kind)
@@ -47,6 +49,13 @@ def problems(spec):
                 allowed = list(params)
                 out += [f"{where}: {kind} has no parameter {k!r} (use {', '.join(allowed)})" for k in el if k not in ("kind", *allowed)]
                 out += [f"{where}: {kind} needs {k}" for k, p in params.items() if p.default is p.empty and k not in el]
+                for k, allowed in CHOICES.get(kind, {}).items():
+                    values = el.get(k) or []
+                    out += [f"{where}: unknown {k} {v!r} for {kind} (use {', '.join(allowed)})" for v in (values if isinstance(values, (list, tuple)) else [values]) if v not in allowed]
+                if type(el.get("look", 0)) is not int:
+                    out.append(f"{where}: look must be a whole number, not {el['look']!r}")
+                if kind == "clock" and not re.fullmatch(r"\d{1,2}:[0-5]\d", str(el.get("time", "10:10"))):
+                    out.append(f"{where}: clock time must look like \"17:45\", not {el['time']!r}")
             for b in panel.get("bubbles", []):
                 out += _missing(f"{where} bubble", b, ["text"])
                 if b.get("speaker") not in range(people):

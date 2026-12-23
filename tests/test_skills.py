@@ -107,13 +107,33 @@ def section1(tmp):
     for name, spec in good.items():
         issues = make_unit.build(spec, os.path.join(tmp, name))
         expect(name == "objects" or not issues, f"{name}: {issues}")
-    flagged = {"covers a face": cartoon([person, {"kind": "sign", "x": 5, "y": 4.4, "text": "HELLO"}]),
+    # Drawn parts: every value works, a person stays the same between panels, two people differ, and reruns are identical
+    choices = make_unit.CHOICES["person"]
+    for name, values in {**choices, "setting": make_unit.SETTINGS, "look": range(12)}.items():
+        for value in values:
+            element = {**person, name: [value] if name == "wear" else value} if name != "setting" else person
+            spec = cartoon([element]); spec["cartoons"][0]["panels"][0]["setting"] = value if name == "setting" else "none"
+            issues = make_unit.build(spec, os.path.join(tmp, "parts"))
+            expect(not issues, f"{name} {value}: {issues}")
+    def drawn(*panels):
+        make_unit.build({**cartoon([]), "cartoons": [{"panels": [{"elements": p} for p in panels]}]}, os.path.join(tmp, "drawn"))
+        with make_unit.Image.open(os.path.join(tmp, "drawn", "cartoon1.png")) as im:
+            return make_unit.np.array(im)[100:-40]
+    window = {"kind": "window", "x": 8.5}
+    strip = drawn([person], [window, person])
+    left, right = strip[:, 150:530], strip[:, 900:1280]  # panels are 720 px wide with a 30 px gap
+    expect((left < 128).any() and (left == right).all(), "the same person must look the same in every panel")
+    pair = drawn([{**person, "look": 0}], [{**person, "look": 1}])
+    expect((pair[:, 150:530] != pair[:, 900:1280]).mean() > 0.02, "different looks must differ")
+    expect((drawn([person], [window, person]) == strip).all(), "the same spec must give the same picture")
+    flagged = {"hides someone's eyes": cartoon([person, {"kind": "newspaper", "x": 5.2, "y": 3.6, "text": "NEWS"}]), "covers a face": cartoon([person, {"kind": "sign", "x": 5, "y": 4.4, "text": "HELLO"}]),
                "bubbles overlap": cartoon([{"kind": "person", "x": 4}, {"kind": "person", "x": 5.5}], {"speaker": 0, "text": "one two three four"}, {"speaker": 1, "text": "five six seven eight"}),
                "too long": cartoon([{"kind": "door", "x": 5, "text": "INTERNATIONALISATION"}])}
     for message, spec in flagged.items():
         issues = make_unit.build(spec, os.path.join(tmp, "flagged"))
         expect(any(message in i for i in issues), f"expected '{message}', got {issues}")
-    broken = {"unknown kind": cartoon([{"kind": "dragon", "x": 1}]), "speaker": cartoon([person], {"speaker": 2, "text": "hi"}),
+    broken = {"unknown mood 'smugg'": cartoon([{**person, "mood": "smugg"}]), "unknown wear": cartoon([{**person, "wear": ["cape"]}]), "clock time": cartoon([{"kind": "clock", "x": 2, "time": "noon"}]),
+              "unknown setting": {**cartoon([person]), "cartoons": [{"panels": [{"setting": "moon", "elements": [person]}]}]}, "unknown kind": cartoon([{"kind": "dragon", "x": 1}]), "speaker": cartoon([person], {"speaker": 2, "text": "hi"}),
               "arrow needs dy": cartoon([{"kind": "arrow", "x": 1, "y": 2, "dx": 1}]), "no parameter": cartoon([{"kind": "desk", "x": 1, "colour": "red"}]), "axes must be": {**chart("quadrant", 1), "chart": {"kind": "quadrant", "caption": "F", "axes": ["a", "b", "c"]}}, "at most 4": chart("bar", 5, ylabel="h"), "missing": {"format": "K1"}}
     env = {k: v for k, v in os.environ.items() if k != "PYTHONUTF8"} | {"PYTHONIOENCODING": "cp1252"}
     make_unit.build(flagged["covers a face"], os.path.join(tmp, "flagged"))

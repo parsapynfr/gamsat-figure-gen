@@ -3,7 +3,9 @@
 Rules marked ✔ are checked by `scripts/selfcheck.py`.
 
 ## 1 Cartoons
-- **Ink, not paint.** ✔ Greyscale. Black pen line art on white, shading only as solid black or simple hatching.
+- **Ink, not paint.** ✔ Greyscale. Black brush-line art on white, shading only as solid black or hatching.
+- **Big figures, busy hands.** One or two people fill most of the frame, each with a readable face and something to do. Give
+  characters different postures: who slumps, leans or stands tall shows who holds the power.
 - **Caption.** Below the image, italic serif, in single quotation marks. ✔ At most 25 words, one or two sentences. One
   character speaks it, and the joke depends on reading caption and image together.
 - **Speech bubbles** instead of a caption: capitals, tail to the speaker. ✔ At most 15 words each and three per panel.
