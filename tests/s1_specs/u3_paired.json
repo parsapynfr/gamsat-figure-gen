@@ -7,46 +7,16 @@
    "label": "Cartoon I",
    "panels": [
     {
+     "setting": "stage",
      "signature": "Moss",
      "elements": [
-      {
-       "kind": "sign",
-       "x": 3.0,
-       "y": 6.0,
-       "text": "GREEN SUMMIT",
-       "post": false
-      },
-      {
-       "kind": "globe",
-       "x": 7.6,
-       "y": 3.0,
-       "r": 1.0
-      },
-      {
-       "kind": "podium",
-       "x": 3.0
-      },
-      {
-       "kind": "person",
-       "x": 3.0,
-       "y0": 1.6,
-       "s": 0.8,
-       "mood": "smug",
-       "wear": [
-        "tie"
-       ],
-       "arm": "up"
-      }
+      { "kind": "sign", "x": 3.0, "y": 6.55, "text": "GREEN SUMMIT", "post": false, "w": 2.6 },
+      { "kind": "globe", "x": 8.0, "y": 3.0, "r": 1.1 },
+      { "kind": "person", "x": 2.75, "y0": 1.35, "s": 1.15, "mood": "smug", "wear": [ "tie", "dark coat" ], "arm": "up", "look": 2 },
+      { "kind": "podium", "x": 3.0 }
      ],
      "bubbles": [
-      {
-       "speaker": 0,
-       "text": "We will be carbon neutral by 2050!",
-       "pos": [
-        6.2,
-        6.3
-       ]
-      }
+      { "speaker": 0, "text": "We will be carbon neutral by 2050!", "pos": [7.1, 5.9] }
      ]
     }
    ]
@@ -55,56 +25,17 @@
    "label": "Cartoon II",
    "panels": [
     {
+     "setting": "home",
      "signature": "Kerr",
      "elements": [
-      {
-       "kind": "chair",
-       "x": 2.2
-      },
-      {
-       "kind": "person",
-       "x": 2.3,
-       "pose": "sit",
-       "facing": "right",
-       "mood": "smile",
-       "s": 0.85,
-       "wear": [
-        "glasses"
-       ],
-       "arm": "hold"
-      },
-      {
-       "kind": "newspaper",
-       "x": 3.6,
-       "y": 2.4,
-       "text": "TARGET: 2050"
-      },
-      {
-       "kind": "chair",
-       "x": 7.8,
-       "facing": "left"
-      },
-      {
-       "kind": "person",
-       "x": 7.7,
-       "pose": "sit",
-       "facing": "left",
-       "mood": "neutral",
-       "s": 0.85,
-       "wear": [
-        "long hair"
-       ]
-      }
+      { "kind": "sofa", "x": 3.0, "w": 3.6 },
+      { "kind": "person", "x": 2.9, "pose": "sit", "s": 1.15, "mood": "smug", "wear": [ "glasses" ], "arm": "hold", "look": 9 },
+      { "kind": "newspaper", "x": 4.75, "y": 2.2, "text": "TARGET: 2050", "w": 1.7 },
+      { "kind": "chair", "x": 8.0, "facing": "left" },
+      { "kind": "person", "x": 7.9, "pose": "sit", "facing": "left", "mood": "bored", "s": 1.1, "look": 3 }
      ],
      "bubbles": [
-      {
-       "speaker": 0,
-       "text": "Excellent. I'll be retired by then.",
-       "pos": [
-        4.6,
-        6.4
-       ]
-      }
+      { "speaker": 0, "text": "Excellent. I'll be retired by then.", "pos": [5.4, 6.4] }
      ]
     }
    ]
@@ -116,34 +47,26 @@
    "options": [
     "distant targets allow people to avoid responsibility in the present.",
     "climate targets are scientifically unrealistic.",
-    "politicians care more about climate change than the public does.",
+    "politicians care more about climate change than the members of the public do.",
     "2050 is too late to prevent climate change."
    ],
    "answer": "A",
    "skill": "compare",
    "explanation": "In both, the date 2050 is welcomed because it is far away: as a public boast in I and as a private relief in II.",
-   "why_wrong": {
-    "B": "unsupported: neither cartoon questions the science of the target",
-    "C": "reversal: both the official and the private citizen are shown evading responsibility",
-    "D": "true in some views but not what the cartoons say; their point is about attitude, not timing"
-   }
+   "why_wrong": { "B": "unsupported: neither cartoon questions the science of the target", "C": "reversal: both the official and the private citizen are shown evading responsibility", "D": "true in some views but not what the cartoons say; their point is about attitude, not timing" }
   },
   {
    "stem": "Cartoon I differs from Cartoon II mainly in that Cartoon I",
    "options": [
     "targets institutional public relations rather than private self-interest.",
     "is more optimistic about the future.",
-    "suggests the problem can be solved quickly.",
-    "presents the speaker sympathetically."
+    "suggests that the problem can be solved much sooner than expected.",
+    "presents the speaker as a person who deserves the viewer's sympathy."
    ],
    "answer": "A",
    "skill": "compare",
    "explanation": "The podium, summit banner and raised arm make I a satire of an institution performing commitment; II shows an individual's private calculation at home.",
-   "why_wrong": {
-    "B": "literal reading of the speaker's enthusiasm as the cartoonist's view",
-    "C": "the target is decades away; nothing suggests speed",
-    "D": "the smug expression and empty gesture invite criticism, not sympathy"
-   }
+   "why_wrong": { "B": "literal reading of the speaker's enthusiasm as the cartoonist's view", "C": "the target is decades away; nothing suggests speed", "D": "the smug expression and empty gesture invite criticism, not sympathy" }
   },
   {
    "stem": "The speaker in Cartoon II is best described as",
@@ -156,11 +79,7 @@
    "answer": "B",
    "skill": "tone/attitude",
    "explanation": "He welcomes the late date because it spares him personally — comfortable and self-satisfied.",
-   "why_wrong": {
-    "A": "his smile and 'Excellent' show no worry",
-    "C": "he understands the date perfectly; that is why he is pleased",
-    "D": "resignation implies reluctant acceptance; he is pleased"
-   }
+   "why_wrong": { "A": "his smile and 'Excellent' show no worry", "C": "he understands the date perfectly; that is why he is pleased", "D": "resignation implies reluctant acceptance; he is pleased" }
   }
  ]
 }

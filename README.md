@@ -6,7 +6,7 @@ ask for them.
 | Skill | Makes |
 |---|---|
 | `gamsat-s3-graphs` | Section 3 units: 24 types of graph, table and scientific diagram, with keys computed from the same data as the figure |
-| `gamsat-s1-visuals` | Section 1 units: passages, black-and-white cartoons, social-science graphs, tables and conceptual diagrams |
+| `gamsat-s1-visuals` | Section 1 units: passages, black-and-white cartoons (drawn by the skill, or real ones from before 1929), social-science graphs, tables and conceptual diagrams |
 
 ## Samples
 
@@ -14,6 +14,7 @@ ask for them.
 |---|---|
 | ![Oxygen saturation curves at three temperatures](docs/s3-graph.png) | ![Cartoon about a compulsory mindfulness workshop](docs/s1-cartoon.png) |
 | ![Hormone feedback diagram](docs/s3-feedback.png) | ![Radar chart comparing three invented cities](docs/s1-radar.png) |
+| | ![Waiters standing behind guests at a banquet, drawn by Phil May in 1897](skills/gamsat-s1-visuals/library/banquet-waiters.jpg) |
 
 A question from the first graph:
 
@@ -61,6 +62,8 @@ Just ask:
 - "Five Section 3 units, mostly chemistry"
 - "A titration curve question"
 - "A cartoon about technology"
+- "A real historical cartoon to practise visual detail"
+- "A Punnett square question on epistasis"
 
 Say "answers" when you're ready. Claude then gives the key, the working, and why each wrong option is wrong.
 
@@ -79,7 +82,7 @@ The questions are in `out/unit1/unit.md` and the answers in `out/unit1/answers.m
   questions rely on Claude's judgement, so query anything that looks wrong.
 - This is practice material, not a prediction of the real exam.
 - Chemical structure questions need RDKit. Without it, random sets leave that type out.
-- Cartoons are simple line drawings built from a fixed set of objects.
+- Cartoons the skill draws are simple line drawings built from a fixed set of people and objects.
 
 ## Development
 
@@ -87,8 +90,12 @@ The questions are in `out/unit1/unit.md` and the answers in `out/unit1/answers.m
 
 ## Licence and disclaimer
 
-[MIT](LICENSE): free to use, change and share, with no warranty.
+[MIT](LICENSE) for the code and text: free to use, change and share, with no warranty.
+
+The 18 real cartoons in `skills/gamsat-s1-visuals/library/` are in the public domain. Each one's artist, source and date
+are in `index.json` there. The Kalam font used for lettering has its own licence, the
+[SIL Open Font License](skills/gamsat-s1-visuals/fonts/Kalam-OFL.txt).
 
 GAMSAT is a trademark of its owner and is used here only to say what the practice is for. This project is independent and
-is not affiliated with, endorsed by or approved by ACER. The questions, passages, data and drawings are original or
-computer-generated. Please don't post real exam questions in issues or pull requests.
+is not affiliated with, endorsed by or approved by ACER. Apart from the public-domain cartoons,
+the questions, passages, data and drawings are original or computer-generated. Please don't post real exam questions in issues or pull requests.

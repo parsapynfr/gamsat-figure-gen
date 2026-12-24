@@ -20,6 +20,7 @@ answers.md
 !docs/*.png
 *.jpg
 *.jpeg
+!skills/gamsat-s1-visuals/library/*.jpg
 *.gif
 *.webp
 *.tif

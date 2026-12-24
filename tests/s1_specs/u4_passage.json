@@ -1,17 +1,65 @@
-{"format": "KT", "theme": "medicine and measurement",
+{
+ "format": "KT",
+ "theme": "medicine and measurement",
  "passage": "Hospitals now survey patients as hotels survey guests. Scores are published, ranked and tied to funding, and clinicians are told that a satisfied patient is a well-treated one. Often that is true. But satisfaction measures how care feels, not what it achieves. A doctor who declines to prescribe an unnecessary antibiotic, or who delivers unwelcome news plainly, may be rated poorly for doing the right thing. When a measure becomes a target, those who are measured learn to serve the measure. The danger is not that clinicians stop caring about patients; it is that they begin, sincerely and without noticing, to care about the score as though it were the patient.",
- "cartoons": [{"caption": "Before I give you the results, would you mind rating your visit today?", "panels": [{"signature": "Ostra", "elements": [
-     {"kind": "desk", "x": 4.6}, {"kind": "screen", "x": 4.8, "y": 2.5, "w": 1.8, "h": 1.2, "text": "RATE US 1-5"},
-     {"kind": "chair", "x": 2.4}, {"kind": "person", "x": 2.5, "pose": "sit", "facing": "right", "mood": "worried", "s": 0.85},
-     {"kind": "chair", "x": 7.4, "facing": "left"}, {"kind": "person", "x": 7.3, "pose": "sit", "facing": "left", "mood": "smile", "s": 0.85, "wear": ["glasses", "tie"]}]}]}],
+ "cartoons": [
+  {
+   "caption": "Before I give you the results, would you mind rating your visit today?",
+   "panels": [
+    {
+     "setting": "clinic",
+     "signature": "Ostra",
+     "elements": [
+      { "kind": "eye_chart", "x": 4.6, "y": 4.7 },
+      { "kind": "chair", "x": 2.5 },
+      { "kind": "person", "x": 2.6, "pose": "slump", "mood": "worried", "s": 1.2, "look": 0 },
+      { "kind": "person", "x": 8.0, "pose": "lean", "facing": "left", "mood": "smile", "s": 1.25, "wear": [ "white coat", "glasses" ], "arm": "reach", "arm2": "reach", "look": 2 },
+      { "kind": "desk", "x": 5.6, "w": 2.6 },
+      { "kind": "screen", "x": 5.3, "y": 2.55, "w": 1.5, "h": 1.0, "text": "RATE US 1-5" }
+     ]
+    }
+   ]
+  }
+ ],
  "questions": [
-  {"stem": "The cartoon and the passage both suggest that", "options": ["measuring patient satisfaction can distort the purpose of care.", "patients should not be asked for their opinions.", "doctors no longer care about their patients.", "published rankings help patients choose better hospitals."],
-   "answer": "A", "skill": "compare",
+  {
+   "stem": "The cartoon and the passage both suggest that",
+   "options": [
+    "measuring patient satisfaction can distort the purpose of care.",
+    "patients should not be asked for their opinions.",
+    "doctors no longer care about their patients.",
+    "published rankings help patients to choose much better hospitals."
+   ],
+   "answer": "A",
+   "skill": "compare",
    "explanation": "The doctor seeks a rating before giving results that matter to the patient — the score has displaced the care, which is the passage's warning.",
-   "why_wrong": {"B": "too extreme: the passage grants satisfaction is often a good sign; neither rejects asking", "C": "reversal: the passage says clinicians keep caring, sincerely, but about the wrong thing", "D": "contradicts the passage's concern with rankings"}},
-  {"stem": "The writer of the passage would most likely regard the doctor in the cartoon as", "options": ["callous and indifferent to the patient.", "a product of the system the passage describes.", "an example of good practice.", "unusually honest."], "answer": "B", "skill": "cartoonist's view",
+   "why_wrong": { "B": "too extreme: the passage grants satisfaction is often a good sign; neither rejects asking", "C": "reversal: the passage says clinicians keep caring, sincerely, but about the wrong thing", "D": "contradicts the passage's concern with rankings" }
+  },
+  {
+   "stem": "The writer of the passage would most likely regard the doctor in the cartoon as",
+   "options": [
+    "callous and indifferent to what the patient is feeling.",
+    "a product of the system the passage describes.",
+    "an example of good practice.",
+    "unusually honest."
+   ],
+   "answer": "B",
+   "skill": "cartoonist's view",
    "explanation": "The passage locates the problem in targets that clinicians come to serve 'sincerely and without noticing' — the smiling doctor fits that description.",
-   "why_wrong": {"A": "the passage explicitly says the danger is not that clinicians stop caring", "C": "the timing of the request inverts the care the passage values", "D": "nothing in the request concerns honesty"}},
-  {"stem": "The joke in the cartoon depends mainly on", "options": ["the order in which the doctor raises the two matters.", "the patient's nervous expression.", "the doctor's use of a computer.", "the simplicity of the rating scale."], "answer": "A", "skill": "irony/humour",
+   "why_wrong": { "A": "the passage explicitly says the danger is not that clinicians stop caring", "C": "the timing of the request inverts the care the passage values", "D": "nothing in the request concerns honesty" }
+  },
+  {
+   "stem": "The joke in the cartoon depends mainly on",
+   "options": [
+    "the order in which the doctor raises the two matters.",
+    "the nervous expression on the face of the waiting patient.",
+    "the doctor's use of a computer.",
+    "the simplicity of the rating scale."
+   ],
+   "answer": "A",
+   "skill": "irony/humour",
    "explanation": "Asking for a rating before the results — the only thing that could justify one — exposes the priority given to the score.",
-   "why_wrong": {"B": "detail, not point: the nervousness heightens the joke but is not its source", "C": "the screen is a prop; computers are not the target", "D": "the scale's form is irrelevant to the irony"}}]}
+   "why_wrong": { "B": "detail, not point: the nervousness heightens the joke but is not its source", "C": "the screen is a prop; computers are not the target", "D": "the scale's form is irrelevant to the irony" }
+  }
+ ]
+}

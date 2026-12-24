@@ -5,21 +5,32 @@
 Writes the figure PNG(s), unit.md (context, passage, stimulus, questions — no answers), answers.md (key, why the key
 is right, why each distractor fails, skill tags) and unit.json. Then run selfcheck.py on the folder.
 """
-import argparse, inspect, json, os, sys, textwrap
+import argparse, inspect, json, os, random, re, sys, textwrap
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import matplotlib
 import numpy as np
 from PIL import Image
-from cartoon import OBJECTS, new_figure, person, render, save
+from cartoon import CHOICES, OBJECTS, SETTINGS, new_figure, person, render, save
 
 FORMATS = {"K1": "single-panel cartoon", "KS": "multi-panel strip", "KP": "paired cartoons", "KT": "cartoon with passage",
            "SG": "social-science graph", "ST": "social-science table", "CD": "conceptual diagram", "AB": "abstract system", "IM": "public-domain image"}
+LIBRARY = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "library")
 QUESTION_KEYS = ("stem", "options", "answer", "skill", "explanation", "why_wrong")
+# options that keep the order they were written in: "I and IV only", "Quadrant II", "12 %"
+ORDERED = re.compile(r"(?:(?:Cartoon|Quadrant|Panel) )?[IV]+(?:$|[.,]| only| and | or )|[£$€–-]?\d")
+# an explanation that names an option by letter, which would be wrong once the options are mixed
+LETTER = re.compile(r"\b(?i:options?|answers?|choices?|distractors?|unlike|than|both|and|or) \(?[A-D]\b|\([A-D]\)|(?:^|[.;:] )[B-D] ", re.M)
 CHART_KEYS = {"bar": ("caption", "categories", "series", "ylabel"), "dotplot": ("caption", "categories", "series", "xlabel"),
               "radar": ("caption", "categories", "series"), "quadrant": ("caption", "axes")}
 DASHES = ["-", (0, (6, 3)), (0, (1, 2)), (0, (6, 2, 1, 2))]
 FILLS = [("black", None), ("white", None), ("#999999", "///"), ("#d9d9d9", "...")]
 POINTS = [("o", "black"), ("o", "white"), ("s", "black"), ("s", "white")]
+
+
+def library():
+    """The bundled public-domain cartoons by id."""
+    with open(os.path.join(LIBRARY, "index.json"), encoding="utf-8") as f:
+        return {e["id"]: e for e in json.load(f)}
 
 
 def _missing(where, d, keys):
@@ -32,10 +43,18 @@ def problems(spec):
     if not any(spec.get(k) for k in ("cartoons", "chart", "table", "image")):
         out.append("spec: needs cartoons, chart, table or image")
     for i, q in enumerate(spec.get("questions", []), 1):
-        out += _missing(f"question {i}", q, QUESTION_KEYS)
+        faults = _missing(f"question {i}", q, QUESTION_KEYS)
+        if not faults:
+            if len(q["options"]) != 4 or q["answer"] not in list("ABCD") or set(q["why_wrong"]) != set("ABCD") - {q["answer"]}:
+                faults.append(f"question {i}: needs 4 options, an answer A-D, and why_wrong for exactly the other three letters")
+            if any(LETTER.search(t) for t in [q["explanation"], *q["why_wrong"].values()]):
+                faults.append(f"question {i}: name options by their words, not their letters, in the explanations (the options get mixed)")
+        out += faults
     for i, c in enumerate(spec.get("cartoons", []), 1):
         for j, panel in enumerate(c.get("panels", []), 1):
             where, people = f"cartoon {i} panel {j}", 0
+            if panel.get("setting", "none") not in SETTINGS:
+                out.append(f"{where}: unknown setting {panel['setting']!r} (use {', '.join(SETTINGS)})")
             for el in panel.get("elements", []):
                 kind = el.get("kind")
                 draw = person if kind == "person" else OBJECTS.get(kind)
@@ -47,6 +66,13 @@ def problems(spec):
                 allowed = list(params)
                 out += [f"{where}: {kind} has no parameter {k!r} (use {', '.join(allowed)})" for k in el if k not in ("kind", *allowed)]
                 out += [f"{where}: {kind} needs {k}" for k, p in params.items() if p.default is p.empty and k not in el]
+                for k, allowed in CHOICES.get(kind, {}).items():
+                    values = el.get(k) or []
+                    out += [f"{where}: unknown {k} {v!r} for {kind} (use {', '.join(allowed)})" for v in (values if isinstance(values, (list, tuple)) else [values]) if v not in allowed]
+                if type(el.get("look", 0)) is not int:
+                    out.append(f"{where}: look must be a whole number, not {el['look']!r}")
+                if kind == "clock" and not re.fullmatch(r"\d{1,2}:[0-5]\d", str(el.get("time", "10:10"))):
+                    out.append(f"{where}: clock time must look like \"17:45\", not {el['time']!r}")
             for b in panel.get("bubbles", []):
                 out += _missing(f"{where} bubble", b, ["text"])
                 if b.get("speaker") not in range(people):
@@ -65,8 +91,12 @@ def problems(spec):
             out += [f"chart: series {n!r} needs one value per category" for n, v in chart.get("series", {}).items() if len(v) != len(chart.get("categories", []))]
     if spec.get("table"):
         out += _missing("table", spec["table"], ["caption", "header", "rows"])
-    if spec.get("image"):
-        out += _missing("image", spec["image"], ["path", "credit"])
+    image = spec.get("image")
+    if image and "library" in image:
+        if image["library"] not in library():
+            out.append(f"image: unknown library id {image['library']!r} (use {', '.join(library())})")
+    elif image:
+        out += _missing("image", image, ["path", "credit"])
     return out
 
 
@@ -147,11 +177,27 @@ def _write(out, name, text):
         f.write(text)
 
 
+def mixed(q):
+    """The question with its options in random order, so that no letter is likelier to be right. The order depends only on
+    the wording, so a rerun gives the same letters."""
+    if all(ORDERED.match(o) for o in q["options"]):
+        return q
+    order = random.Random("|".join([q["stem"], *q["options"]])).sample("ABCD", 4)
+    new = dict(zip(order, "ABCD"))
+    return {**q, "options": [q["options"]["ABCD".index(old)] for old in order], "answer": new[q["answer"]],
+            "why_wrong": {new[old]: why for old, why in q["why_wrong"].items()}}
+
+
 def build(spec, out, first_q=1):
     faults = problems(spec)
     if faults:
         sys.exit("spec problems:\n  " + "\n  ".join(faults))
     os.makedirs(out, exist_ok=True)
+    spec = {**spec, "questions": [mixed(q) for q in spec["questions"]]}
+    if "library" in (spec.get("image") or {}):
+        entry = library()[spec["image"]["library"]]
+        image = {"path": os.path.join(LIBRARY, entry["file"]), "credit": entry["credit"], "caption": entry["caption"]}
+        spec = {"context": entry["context"], **spec, "image": {**image, **spec["image"]}}
     issues, figures = [], []
     for i, c in enumerate(spec.get("cartoons", []), 1):
         name = f"cartoon{i}.png"
@@ -176,7 +222,7 @@ def build(spec, out, first_q=1):
     for name, text in figures:
         md += [f"![{text or 'stimulus'}]({name})", ""] + ([f"**{text}**", ""] if text else [])
     if spec.get("image"):
-        md += [f"*{spec['image']['credit']}*", ""]
+        md += [line + "  " for line in spec["image"].get("caption", "").splitlines()] + ["", f"*{spec['image']['credit']}*", ""]
     if spec.get("table"):
         md += [table_md(spec["table"]), ""]
     ans = [f"## Answers – {spec.get('theme', '')} ({FORMATS.get(spec['format'], spec['format'])})", ""]

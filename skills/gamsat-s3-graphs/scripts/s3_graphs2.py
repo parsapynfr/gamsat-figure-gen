@@ -29,14 +29,16 @@ def gen_lineweaver_burk(rng, out, style):
              formulas=["v = Vmax [S] / (Km + [S])", "1/v = (Km/Vmax)(1/[S]) + 1/Vmax"], figures=[(f1, "Figure 1")],
              data=data, render_issues=iss, style=style)
     u.questions.append(numeric_q("Without inhibitor, Vmax is closest to",
-        Vmax, [(Vi, "read the intercept of the inhibitor line"), (Vmax / 2, "read the intercept as twice its value"), (Km * 10, "confused Km and Vmax")],
-        0, "µmol min⁻¹", skill="rearrange formula", topic="biology – biochemistry",
+        Vmax, [(Vi, "read the intercept of the inhibitor line"), (Vmax / 2, "read the intercept as twice its value"), (Km * 10, "confused Km and Vmax"),
+             (round(max(v0)), "took the highest measured rate as Vmax"), (Vmax * 2, "read the intercept as half of its value"), (Vmax / Km, "gave the reciprocal of the slope"), (Vmax * 10, "slipped a power of ten")],
+        0, "µmol min⁻¹", gap=0.2, skill="rearrange formula", topic="biology – biochemistry",
         solution=f"y-intercept = 1/Vmax ≈ {1/Vmax:.4f} min µmol⁻¹, so Vmax ≈ {Vmax} µmol min⁻¹.",
         shortcut="Vmax is the reciprocal of where the line meets the 1/v axis.",
         recompute="1/np.polyfit(1/np.array(data['S']), 1/np.array(data['v0']), 1)[1]"))
     u.questions.append(numeric_q("Without inhibitor, Km is closest to",
-        Km, [(round(1 / Km, 2), "used the x-intercept without taking –1/x"), (Ki, "read from the inhibitor line"), (Km * 2, "read the x-intercept at half its value"), (round(Km / Vmax, 3), "gave the slope")],
-        2, "mmol L⁻¹", skill="rearrange formula", topic="biology – biochemistry",
+        Km, [(round(1 / Km, 2), "used the x-intercept without taking –1/x"), (Ki, "read from the inhibitor line"), (Km * 2, "read the x-intercept at half its value"), (round(Km / Vmax, 3), "gave the slope"),
+             (Km / 2, "read the x-intercept at twice its value"), (Km / 10, "slipped a power of ten"), (Km * 10, "slipped a power of ten")],
+        2, "mmol L⁻¹", gap=0.2, skill="rearrange formula", topic="biology – biochemistry",
         solution=f"x-intercept = –1/Km ≈ {-1/Km:.2f} L mmol⁻¹, so Km ≈ {Km} mmol L⁻¹.",
         shortcut="Extend the line left to the x axis; Km = –1/(that value).",
         recompute="(lambda p: p[0]/p[1])(np.polyfit(1/np.array(data['S']), 1/np.array(data['v0']), 1))"))
@@ -74,21 +76,23 @@ def gen_dose_response(rng, out, style):
              data=data, render_issues=iss, style=style)
     fmt = lambda x: sci(x, 1)
     u.questions.append(numeric_q("The EC₅₀ of agonist A is closest to",
-        ec50A, [(ec50A * 10, "misread one decade"), (ec50A * shift, "read the curve with antagonist"), (ec50B, "read agonist B")],
-        "sci", "mol L⁻¹", recompute="data['ec50A']", skill="log scale", topic="biology – pharmacology",
+        ec50A, [(ec50A * 10, "misread one decade"), (ec50A * shift, "read the curve with antagonist"), (ec50B, "read agonist B"),
+             (ec50A / 3, "read the concentration that gives a 25 % response"), (ec50A / 10, "misread one decade"), (ec50A / 100, "misread two decades"), (ec50A * 3, "read the concentration that gives a 75 % response")],
+        "sci", "mol L⁻¹", recompute="data['ec50A']", gap=0.2, skill="log scale", topic="biology – pharmacology",
         solution=f"Agonist A reaches 50 % at {fmt(ec50A)} mol L⁻¹.",
         shortcut="Count decades from a labelled tick; the midpoint between decades is ≈ 3 ×, not 5 ×."))
     u.questions.append(numeric_q("In the presence of C, the concentration of A needed for a 50 % response is increased by a factor of about",
-        shift, [(shift / 10, "misread one decade"), (2, "compared response heights, not concentrations"), (shift * 3, "read at the wrong decade midpoint")],
-        0, "", skill="log scale", topic="biology – pharmacology",
+        shift, [(shift / 10, "misread one decade"), (2, "compared response heights, not concentrations"), (shift * 3, "read at the wrong decade midpoint"),
+             (shift / 3, "read at the wrong decade midpoint"), (shift * 10, "misread one decade"), (shift * 100, "misread two decades")],
+        0, "", gap=0.2, skill="log scale", topic="biology – pharmacology",
         solution=f"EC₅₀ moves from {fmt(ec50A)} to {fmt(ec50A*shift)}: a {shift}-fold shift.",
         shortcut="Horizontal distance between parallel curves, in decades: 1 decade = ×10.",
         recompute="data['shift']"))
     u.questions.append(text_q(rng, "Which one of the following is best supported by Figure 1?",
-        "B is less effective than A at producing contraction, even at high concentrations.",
+        "B produces a smaller maximum contraction than A does.",
         [("B is more potent than A because its curve is lower.", "potency is about position along the x axis, not height"),
-         ("C reduces the maximum response to A.", "with C the curve shifts right but still reaches 100 %"),
-         ("B and C act on different receptors.", "the figure gives no information on receptors for B")],
+         ("C reduces the maximum response that A can produce.", "with C the curve shifts right but still reaches 100 %"),
+         ("B and C act on two different types of receptor.", "the figure gives no information on receptors for B")],
         skill="inference/assumption", topic="biology – pharmacology",
         solution=f"B plateaus at about {effB*100:.0f} % (lower efficacy); C produces a parallel rightward shift (competitive antagonism).",
         shortcut="Height = efficacy; left–right position = potency."))
@@ -114,8 +118,9 @@ def gen_spectrum(rng, out, style):
              formulas=["A = ε c l      (ε: molar absorption coefficient, c: concentration, l: path length)"], figures=[(f1, "Figure 1")],
              data=data, render_issues=iss, style=style)
     u.questions.append(numeric_q("The molar absorption coefficient of pigment X at its absorbance maximum is closest to",
-        eX, [(eX / 10, "slipped a power of ten"), (eX * 2, "used half the concentration")],
-        0, "L mol⁻¹ cm⁻¹", skill="rearrange formula", topic="chemistry – spectroscopy",
+        eX, [(eX / 10, "slipped a power of ten"), (eX * 2, "used half the concentration"),
+             (eX / 2, "used twice the concentration"), (eY, "used the peak of pigment Y"), (eX * 5, "divided by 10⁻⁵ and forgot the 5"), (eX * 10, "slipped a power of ten")],
+        0, "L mol⁻¹ cm⁻¹", gap=0.2, skill="rearrange formula", topic="chemistry – spectroscopy",
         solution=f"Peak A ≈ {eX*c:.2f}; ε = A/(cl) = {eX*c:.2f} / (5.0 × 10⁻⁵ × 1.00) = {eX:.0f} L mol⁻¹ cm⁻¹.",
         shortcut="Dividing by 5 × 10⁻⁵ is multiplying by 2 × 10⁴.",
         recompute="max(data['epsX'])"))
@@ -127,8 +132,9 @@ def gen_spectrum(rng, out, style):
     k = list(wl).index(lamX)
     Amix = (epsX[k] + epsY[k]) * c
     u.questions.append(numeric_q(f"A mixture containing both pigments, each at 5.0 × 10⁻⁵ mol L⁻¹, would have an absorbance at {lamX} nm closest to",
-        round(Amix, 2), [(round(epsX[k] * c, 2), "ignored Y's absorbance"), (round(Amix / 2, 2), "averaged instead of adding"), (round(Amix * 2, 2), "doubled the path length")],
-        2, "", skill="rearrange formula", topic="chemistry – spectroscopy",
+        round(Amix, 2), [(round(epsX[k] * c, 2), "ignored Y's absorbance"), (round(Amix / 2, 2), "averaged instead of adding"), (round(Amix * 2, 2), "doubled the path length"),
+             (round(float(epsX.max() + epsY.max()) * c, 2), "added the two peak heights, which are at different wavelengths"), (round(epsY[k] * c, 2), "ignored X's absorbance")],
+        2, "", gap=0.2, skill="rearrange formula", topic="chemistry – spectroscopy",
         solution=f"A(mix) = A(X) + A(Y) = {epsX[k]*c:.2f} + {epsY[k]*c:.2f} = {Amix:.2f}.",
         shortcut="Read both lines at the same wavelength and add.",
         recompute=f"(data['epsX'][{k}]+data['epsY'][{k}])*data['c']"))
@@ -162,7 +168,8 @@ def gen_graph_options(rng, out, style):
     q1.why_wrong = {L: reasons[key] for L, key in zip("ABCD", order) if key != "correct"}
     u.questions.append(q1)
     u.questions.append(numeric_q("The terminal speed of the seed pod is closest to",
-        round(vt, 1), [(round(m * g / kdrag, 0), "forgot the square root"), (round(math.sqrt(kdrag / (m * g)), 3), "inverted the ratio"), (round(vt / 2, 1), "halved")],
+        round(vt, 1), [(round(m * g / kdrag, 0), "forgot the square root"), (round(math.sqrt(kdrag / (m * g)), 3), "inverted the ratio"), (round(vt / 2, 1), "halved"),
+             (round(math.sqrt(m / kdrag), 1), "left out g"), (round(vt * 2, 1), "doubled"), (round(vt * math.sqrt(g), 1), "multiplied by g twice")],
         1, "m s⁻¹", skill="rearrange formula", topic="physics – mechanics",
         solution=f"At terminal speed kv² = mg → v = √(mg/k) = √({m}×9.8/{kdrag}) = {vt:.1f} m s⁻¹.",
         shortcut="mg/k first, then a square root you can bracket between two perfect squares.",
@@ -195,22 +202,23 @@ def gen_two_panel(rng, out, style):
     i = list(map_).index(rng.choice([140, 160]))
     frac = 100 * uo[i] / gfr[i]
     u.questions.append(numeric_q(f"At a mean arterial pressure of {map_[i]} mm Hg, the percentage of the filtrate that is excreted is closest to",
-        round(frac, 1), [(round(100 * gfr[i] / uo[i] / 100, 1), "divided GFR by urine flow"), (round(uo[i], 1), "gave urine flow in mL min⁻¹"), (round(frac * 10, 1), "slipped a factor of 10")],
-        1, "%", skill="unit conversion", topic="biology – physiology",
+        round(frac, 1), [(round(100 * gfr[i] / uo[i] / 100, 1), "divided GFR by urine flow"), (round(uo[i], 1), "gave urine flow in mL min⁻¹"), (round(frac * 10, 1), "slipped a factor of 10"),
+             (round(100 * uo[i] / map_[i], 1), "divided by the pressure instead of the GFR"), (round(frac / 2, 1), "halved"), (round(frac / 10, 1), "slipped a factor of 10")],
+        1, "%", gap=0.2, skill="unit conversion", topic="biology – physiology",
         solution=f"Urine flow ≈ {uo[i]:.1f} mL min⁻¹ (b), GFR ≈ {gfr[i]:.0f} mL min⁻¹ (a): {uo[i]:.1f}/{gfr[i]:.0f} × 100 ≈ {frac:.1f} %.",
         shortcut="A few mL out of ~125 mL is a few per cent.",
         recompute=f"100*data['uo'][{i}]/data['gfr'][{i}]"))
     u.questions.append(text_q(rng, "Between 100 and 180 mm Hg, which one of the following is most strongly suggested by Figure 1?",
-        "Urine flow rises with pressure mainly because less of the filtrate is reabsorbed, not because more is filtered.",
+        "Urine flow rises mainly because less of the filtrate is reabsorbed.",
         [("Urine flow rises because GFR rises in proportion to pressure.", "GFR is nearly constant over this range (a)"),
-         ("The kidney stops filtering above 160 mm Hg.", "GFR stays high"),
-         ("GFR and urine flow are both independent of pressure.", "urine flow clearly rises (b)")],
+         ("The kidney stops filtering blood at pressures above 160 mm Hg.", "GFR stays high"),
+         ("Urine flow and GFR are both independent of the arterial pressure.", "urine flow clearly rises (b)")],
         skill="inference/assumption", topic="biology – physiology",
         solution="Panel (a) is flat (autoregulation) while (b) rises steeply: the excreted fraction increases.",
         shortcut="Compare shapes: flat (a), rising (b)."))
     u.questions.append(text_q(rng, "Below about 80 mm Hg, GFR",
-        "falls steeply as pressure falls.", [("rises as pressure falls.", "reads the curve backwards"), ("stays constant.", "autoregulation fails below the plateau"),
-                                            ("equals urine flow.", "the two are different by two orders of magnitude")],
+        "falls steeply as pressure falls.", [("rises steeply as pressure falls.", "reads the curve backwards"), ("stays constant as pressure falls.", "autoregulation fails below the plateau"),
+                                            ("is equal to the flow of urine.", "the two are different by two orders of magnitude")],
         skill="trend/compare", topic="biology – physiology",
         solution="The left end of panel (a) drops sharply below ~80 mm Hg.", shortcut="Look at the left edge of (a)."))
     return u

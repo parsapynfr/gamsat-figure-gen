@@ -1,6 +1,6 @@
 """Automatic checks for generated Section 3 units. Usage: python selfcheck.py <unit_dir or set_dir> [...]
 Exit code 1 if anything fails. Checks: figures exist, greyscale, sane aspect, not blank; render checks (axis titles with
-units, no overlapping/out-of-bounds text, fonts ≥ 7 pt) passed; 2–5 questions; four distinct options; key, tags, working,
+units, no overlapping/out-of-bounds text, fonts ≥ 7 pt) passed; 2–5 questions; four distinct options, the right one not clearly the longest; key, tags, working,
 shortcut and distractor reasons present; and every `recompute` expression, evaluated on the saved raw data, gives the key.
 `recompute` is run as Python code, so only check units this skill made, never a unit.json from someone else.
 A pass prints no key values, because command output is visible to the user in claude.ai.
@@ -63,6 +63,9 @@ def check_unit(d):
         if q["answer"] not in list(LETTERS):
             fails.append(f"Q{i} bad key")
             continue
+        key, wrong = q["options"][LETTERS.index(q["answer"])], [o for L, o in zip(LETTERS, q["options"]) if L != q["answer"]]
+        if len(key) > max(20, 1.1 * max(map(len, wrong))):
+            fails.append(f"Q{i} the length gives the answer away: lengthen a wrong option or shorten the right one")
         if q["skill"] not in SKILLS:
             fails.append(f"Q{i} skill tag '{q['skill']}'")
         fails += [f"Q{i} missing {f}" for f in ("topic", "solution", "shortcut") if not q[f]]

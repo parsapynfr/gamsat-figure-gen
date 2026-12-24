@@ -8,6 +8,8 @@ Read this only to write a unit the script can't make. Rules marked ✔ are check
 2. Build the data from a model, with realistic noise for measurements, then draw it with `setup`, `new_fig`, `series`,
    `markers`, `axis_titles` and `save` from `gamsat_style`.
 3. Write questions with `numeric_q` and `text_q` from `unit`. Give every numeric key a `recompute` expression over `data`.
+   `numeric_q` puts the key in a random place among the four numbers, so list believable mistakes both below and above it,
+   three on each side where possible.
 4. Add the type to `WEIGHTS` in `make_unit.py`, then generate and self-check as usual.
 
 ## Two looks
@@ -77,7 +79,7 @@ Read this only to write a unit the script can't make. Rules marked ✔ are check
   - `If … were doubled, … would` (proportional reasoning)
   - `The graph that best represents … is` (graph options)
   - `According to hypothesis I, …` / `Using the rule given, …` (apply a model from the stimulus)
-- **Options:** exactly four, A–D. Numerical options in ascending order, same units, same significant figures, spaced so that an estimate decides (adjacent options differ by ≥ 25 % or by a clear factor). Verbal options parallel in grammar and similar in length. Graph options drawn as four small panels with identical axes.
+- **Options:** exactly four, A–D. Draw the key's letter at random before writing the options, also in ascending lists: no letter may be a better guess than another. Numerical options in ascending order, same units, same significant figures, spaced so that an estimate decides (adjacent options differ by ≥ 25 % or by a clear factor). Verbal options parallel in grammar and similar in length ✔: the key must not stand out as the longest, but don't always make it a short one either. Graph options drawn as four small panels with identical axes.
 - **Default question-type mix** (from 146 classified stems):
 
   | Reasoning skill | share | default per 10 questions |
