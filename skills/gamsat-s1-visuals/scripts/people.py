@@ -1,24 +1,20 @@
 """Pen strokes and people for cartoon.py. A person is drawn facing right in local units (feet at y = 0, about 3.9 tall),
 then scaled, mirrored and moved into the panel."""
-import math, os, random
-import matplotlib.patches as mp
+import math, random
 import numpy as np
-from matplotlib import font_manager
 
 LW = 1.5
 INK = "black"
 PT = 1 / 26  # one point of line width in panel units
 rng = random.Random(0)
-font_manager.fontManager.addfont(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "fonts", "Kalam-Bold.ttf"))
-LETTERS = ["Kalam", "DejaVu Sans"]  # hand lettering; the second font supplies any missing character
 
 
 def _curve(pts, smooth, closed):
     """Dense points along pts: a Catmull-Rom curve (repeat a point for a sharp corner) or straight segments."""
-    p = [np.array(q, float) for q in pts]
+    p = np.array(pts, float)
     if closed:
-        p = p + p[:1]
-    out = [p[0]]
+        p = np.r_[p, p[:1]]
+    out = [p[:1]]
     for i in range(len(p) - 1):
         b, c = p[i], p[i + 1]
         length = math.hypot(*(c - b))
@@ -26,9 +22,9 @@ def _curve(pts, smooth, closed):
             continue
         a = p[i - 1] if i else p[-2] if closed else b
         d = p[i + 2] if i + 2 < len(p) else p[1] if closed else c
-        for t in np.linspace(0, 1, max(3, int(length / 0.06)) + 1)[1:]:
-            out.append(0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t**2 + (3 * b - a - 3 * c + d) * t**3) if smooth else b + (c - b) * t)
-    return np.array(out)
+        t = np.linspace(0, 1, max(3, int(length / 0.06)) + 1)[1:, None]
+        out.append(0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t**2 + (3 * b - a - 3 * c + d) * t**3) if smooth else b + (c - b) * t)
+    return np.concatenate(out)
 
 
 def _wobble(p, amp=0.011):
@@ -45,7 +41,13 @@ def _ink(ax, p, d, w, color, taper, z):
     if taper:
         width = width * np.clip(0.35 + np.minimum(d, d[-1] - d) / max(min(0.3 * d[-1], 0.5), 1e-9), 0, 1)
     n = np.c_[-g[:, 1], g[:, 0]] * width[:, None] / 2
-    ax.add_patch(mp.Polygon(np.r_[p + n, (p - n)[::-1]], closed=True, fc=color, ec="none", lw=0, zorder=z))
+    ax.fill(np.r_[p + n, (p - n)[::-1]], color, z, band=True)
+
+
+def inside(outline, x, y):
+    """Is the point within the closed outline?"""
+    a = np.asarray(outline, float); b = np.roll(a, -1, axis=0); hit = (a[:, 1] > y) != (b[:, 1] > y); a, b = a[hit], b[hit]
+    return np.count_nonzero(x < a[:, 0] + (y - a[:, 1]) / (b[:, 1] - a[:, 1]) * (b[:, 0] - a[:, 0])) % 2 == 1
 
 
 def stroke(ax, pts, w=LW, color=INK, smooth=True, z=4):
@@ -57,7 +59,7 @@ def stroke(ax, pts, w=LW, color=INK, smooth=True, z=4):
 def shape(ax, pts, fill="white", w=LW, edge=INK, smooth=True, z=4, gid=None):
     """A closed outline that hides what is behind it. Returns the outline points (for hatch)."""
     p, d = _wobble(_curve(pts, smooth, True))
-    ax.add_patch(mp.Polygon(p, closed=True, fc=fill, ec="none", lw=0, zorder=z, gid=gid))
+    ax.fill(p, fill, z, gid=gid)
     if w:
         _ink(ax, p, d, w, edge, False, z)
     return p
@@ -88,7 +90,7 @@ def tube(ax, pts, widths, fill="white", w=LW, z=4, cuff=True):
     n = np.c_[-g[:, 1], g[:, 0]] * half[:, None]
     a, b = p + n, p - n
     outline = np.r_[a, b[::-1]]
-    ax.add_patch(mp.Polygon(outline, closed=True, fc=fill, ec="none", lw=0, zorder=z))
+    ax.fill(outline, fill, z)
     edge = "white" if fill == INK else INK
     for side in (a, b) + (((a[-1], b[-1]),) if cuff else ()):
         stroke(ax, side[::3] if len(side) > 6 else side, w if edge == INK else 0.8, edge, z=z)
@@ -154,14 +156,14 @@ FACES = {
 
 def _face(ax, F, m, look, wear, w):
     p = shape(ax, F(*FACES[look["face"]]), w=1.1 * w, gid="head")
-    next(a for a in reversed(ax.patches) if a.get_gid() == "head").face = F((.2, .16), (.66, .16), (.36, -.76))  # eyes and mouth, for check()
+    next(a for a in reversed(ax.items) if getattr(a, "gid", 0) == "head").face = F((.2, .16), (.66, .16), (.36, -.76))  # eyes and mouth, for check()
     if "beard" in wear:
         hatch(ax, shape(ax, F((-.62, -.1), (-.94, -.5), (-.66, -1.16), (.0, -1.55), (.56, -1.4), (.92, -.86), (.82, -.5), (.4, -.5), (-.1, -.52), (-.4, -.34)), w=w), 80, .07, .9 * w)
         shape(ax, F((-.1, -.72), (.35, -.54), (.8, -.7), (.78, -.9), (.35, -1.02), (-.08, -.92)), w=0)
     _eye(ax, F, .66, m, False, w)
     _eye(ax, F, .2, m, True, w)
     nose = F(*NOSES[look["nose"]])
-    ax.add_patch(mp.Polygon(_curve(nose, True, False), closed=True, fc="white", ec="none", lw=0, zorder=4))
+    ax.fill(_curve(nose, True, False), "white")
     stroke(ax, nose, 1.15 * w)
     b = [h + .55 for h in m["brow"]]
     thick = 1.9 * w * m.get("thick", 1)
@@ -275,11 +277,10 @@ def _pattern(ax, outline, kind, s, w):
     elif kind == "stripes":
         hatch(ax, outline, 4, .2 * s, 1.7 * w)
     elif kind == "spots":
-        path = mp.Polygon(outline).get_path()
         x0, y0 = outline.min(0); x1, y1 = outline.max(0)
         for i, y in enumerate(np.arange(y0 + .1 * s, y1, .2 * s)):
             for x in np.arange(x0 + (.1 + .1 * (i % 2)) * s, x1, .22 * s):
-                if path.contains_point((x, y), radius=-.05 * s) and path.contains_point((x + .05 * s, y)) and path.contains_point((x - .05 * s, y)):
+                if all(inside(outline, x + dx * s, y + dy * s) for dx, dy in ((.05, 0), (-.05, 0), (0, .05), (0, -.05))):
                     shape(ax, frame(x, y, .035 * s)((1, 0), (0, 1), (-1, 0), (0, -1)), INK, w=0)
 
 
@@ -438,6 +439,5 @@ def person(ax, x, pose="stand", facing="right", mood="neutral", s=1.0, wear=(), 
     else:
         arm_(arm, True)
     if name:
-        ax.text(*B((.02, hip[1] + .5))[0], name, ha="center", va="center", fontsize=7.5, fontweight="bold", family=LETTERS, zorder=7,
-                bbox=dict(fc="white", ec="none", pad=1))
+        ax.text(*B((.02, hip[1] + .5))[0], name, 7.5, plate=True)
     return F((-.05, 1.45))[0]

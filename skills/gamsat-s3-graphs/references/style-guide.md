@@ -1,16 +1,34 @@
 # GAMSAT Section 3 style guide
 
-Read this only to write a unit the script can't make. Rules marked ✔ are checked by `scripts/selfcheck.py`.
+Read this only to write a unit the script can't make. Rules marked ✔ are checked by `make_unit.py`.
 
 ## Adding a type
 1. Copy the `scripts` folder to `$WORK` and add `gen_<type>(rng, out, style)` to one of the `s3_*.py` files, following an
    existing one.
 2. Build the data from a model, with realistic noise for measurements, then draw it with `setup`, `new_fig`, `series`,
    `markers`, `axis_titles` and `save` from `gamsat_style`.
-3. Write questions with `numeric_q` and `text_q` from `unit`. Give every numeric key a `recompute` expression over `data`.
-   `numeric_q` puts the key in a random place among the four numbers, so list believable mistakes both below and above it,
+3. Write the questions in `s3_exam.py`: a function that returns a pool, added to `EXAM`. `Ask` gives every numeric key a
+   `recompute` expression over `data`. `numeric_q` puts the key in a random place among the four numbers, so list believable mistakes both below and above it,
    three on each side where possible.
-4. Add the type to `WEIGHTS` in `make_unit.py`, then generate and self-check as usual.
+4. Add the type to `WEIGHTS` in `make_unit.py`, then generate as usual.
+
+## Difficulty: exam level
+The model is the published ACER papers. Everything needed is given or is first-year science, formulas included; the work lies in
+**deciding what to do**. In a unit, let one question be a way in, most need two steps, and about a third need three or more.
+Fewer than a third have a number as the answer. Aim for these patterns, and use at least three in a unit:
+1. a rule, code or definition from the text applied to a case that it doesn't show, with an exception
+2. rival explanations: which ones do the data rule out, and which measurement would decide?
+3. one condition changes: what else changes, and what stays the same?
+4. backwards, from the result to the cause: the fault, the parents, the structure
+5. two sources joined: a figure with a table, two panels, or a figure with the text
+6. ratios with no absolute values: what cancels?
+7. what must, could or can't be true; statements I–III in combination
+8. a balance: what goes in, comes out and is left
+
+Give the stimulus one complication that at least two questions use (a second treatment, a fault, a rule with an exception), and
+no sentence that nothing uses. Each wrong option comes from one named slip, such as stopping a step early or ignoring a condition.
+In code, exam questions live in `s3_exam.py` and `s3_exam_bio.py`: a function per type that sets `u.more` (text after the
+formulas) and returns a pool of five or so questions. `make_unit.py` picks four. A question that a generator puts in `u.questions` is an easier one, and at most one is used as the way in.
 
 ## Two looks
 **Default to the computer-based (CBT) look**: the live exam is on screen. Use print only when asked.
@@ -23,7 +41,7 @@ Read this only to write a unit the script can't make. Rules marked ✔ are check
 | Legend | boxed, inside the axes | no box; direct labels are fine when unambiguous |
 
 ## 1 Figure geometry
-- Single graph: 3.6 × 2.6 in at 200 dpi, width/height 1.3–1.5. ✔ Never outside 0.8–2.9.
+- Single graph: 3.6 × 2.6 in at 300 dpi, width/height 1.3–1.5. ✔ Never outside 0.8–2.9.
 - Two side-by-side panels: 7.2 × 2.8 in, labelled (a) (b) above each panel, shared y label allowed.
 - Stacked panels sharing an x axis (physiology traces): 3.6 × 1.4 in per panel.
 - White background, no frame around the whole figure, no drop shadows, no 3-D effects.
@@ -46,10 +64,13 @@ Read this only to write a unit the script can't make. Rules marked ✔ are check
 ## 3 Axes
 - ✔ Every axis has a title in the form **`quantity (unit)`**: lower-case quantity unless it starts with a symbol or proper noun; unit in round brackets; negative exponents, not slashes: `nitrate uptake (µmol h⁻¹ g⁻¹)`, `serum urea concentration (mmol L⁻¹)`, `Pressure (kPa)`. Dimensionless quantities: `relative absorbance` or `% saturation of haemoglobin`.
 - Use realistic, slightly awkward units (mmol L⁻¹, µmol min⁻¹ mg⁻¹, kPa and mm Hg, nmol g⁻¹ min⁻¹).
-- 4–7 major ticks per linear axis at 1, 2, 2.5 or 5 × 10ⁿ steps. No minor ticks on linear axes.
+- 4–7 major ticks per linear axis at 1, 2, 2.5 or 5 × 10ⁿ steps. Minor ticks on a linear axis only when a question needs a closer reading (`marks`).
 - Log axes: decades labelled 10⁰, 10¹ … or 0.1, 1, 10, 100; minor ticks at 2–9 shown; title says nothing about "log" (the reader must notice) unless the question is easy.
 - Secondary (right) y axis: same font, its own title, and each series must say which axis it uses (label "(right axis)" or matching dash style in the legend).
 - Origins: start at 0 unless the data sit far from zero; a broken/offset axis is allowed when ACER would (e.g. temperature 33–42 °C).
+
+- **Readable:** if a value that a question needs is misread by a fifth of the space between two marks, the key must still be the nearest option. Space the
+  options with `gap` or `space` in `numeric_q`, or add marks. The legend covers no data ✔.
 
 ## 4 Captions and stimulus text
 - Caption `Figure 1` (bold) centred below each figure; tables get `Table 1` (bold) centred above. Number figures and tables separately and in order of appearance.

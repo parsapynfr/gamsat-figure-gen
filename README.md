@@ -33,6 +33,9 @@ A question from the first graph:
 
 </details>
 
+Questions are written at **exam level**, on the model of published GAMSAT papers. In Section 3 most need two or more linked steps. In
+Section 1 most leave you choosing between two close options, and Claude answers each new unit blind, without the key, before you see it.
+
 ## Install in claude.ai
 
 1. Download `gamsat-s3-graphs.zip` and `gamsat-s1-visuals.zip` from the
@@ -65,7 +68,7 @@ Just ask:
 - "A real historical cartoon to practise visual detail"
 - "A Punnett square question on epistasis"
 
-Say "answers" when you're ready. Claude then gives the key, the working, and why each wrong option is wrong.
+Say "answers" when you're ready. Claude then gives the key, the working, and what separates the closest options.
 
 You can also make Section 3 units without Claude:
 
@@ -80,7 +83,8 @@ The questions are in `out/unit1/unit.md` and the answers in `out/unit1/answers.m
 
 - Section 3 keys that depend on numbers are recomputed automatically. Conceptual Section 3 questions and all Section 1
   questions rely on Claude's judgement, so query anything that looks wrong.
-- This is practice material, not a prediction of the real exam.
+- This is practice material, not a prediction of the real exam. The level is modelled on published papers but has not been
+  tested on people who have sat the exam.
 - Chemical structure questions need RDKit. Without it, random sets leave that type out.
 - Cartoons the skill draws are simple line drawings built from a fixed set of people and objects.
 

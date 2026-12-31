@@ -45,7 +45,8 @@ __pycache__/
 # Editors, agents and operating systems
 .vscode/
 .idea/
-.claude/
+.claude/*
+!.claude/agents/
 .DS_Store
 Thumbs.db
 desktop.ini

@@ -5,14 +5,10 @@
     ax.plot(x, y, **series(0)); axis_titles(ax, "time (min)", "concentration (mmol L⁻¹)")
     issues = save(fig, "fig1.png", "Figure 1")     [] when every automatic check passes
 """
-import re
-import matplotlib
+import os, re
 import numpy as np
-from matplotlib.backends.backend_agg import FigureCanvasAgg
-from matplotlib.figure import Figure
-from PIL import Image
 
-DPI = 200
+DPI, CHECK_DPI = 300, 100  # the user's copy, and the small copy that Claude looks at
 STYLE = {"name": "cbt"}
 GREYS = ["#000000", "#4d4d4d", "#000000", "#808080", "#b3b3b3"]
 DASHES = ["-", (0, (6, 3)), (0, (1, 2)), (0, (6, 2, 1, 2)), "-"]
@@ -22,9 +18,15 @@ NONE = (None, "None", "none", " ", "")
 
 
 def setup(style="cbt"):
-    """Apply the CBT (sans-serif, grey series, light grid) or print (serif, black) look."""
+    """Choose the CBT (sans-serif, grey series, light grid) or print (serif, black) look."""
     STYLE["name"] = style
-    serif = style == "print"
+
+
+def new_fig(w=3.6, h=2.6, ncols=1, nrows=1):
+    import matplotlib  # here, because it is slow to start and units without a figure don't need it
+    from matplotlib.backends.backend_agg import FigureCanvasAgg
+    from matplotlib.figure import Figure
+    serif = STYLE["name"] == "print"
     matplotlib.rcParams.update({
         "font.family": "serif" if serif else "sans-serif",
         "font.serif": ["DejaVu Serif", "Times New Roman"],
@@ -37,9 +39,6 @@ def setup(style="cbt"):
         "legend.frameon": not serif, "legend.edgecolor": "black", "legend.fancybox": False,
         "legend.framealpha": 1, "figure.facecolor": "white",
     })
-
-
-def new_fig(w=3.6, h=2.6, ncols=1, nrows=1):
     fig = Figure(figsize=(w, h), dpi=DPI)
     FigureCanvasAgg(fig)
     ax = fig.subplots(nrows, ncols)
@@ -48,6 +47,12 @@ def new_fig(w=3.6, h=2.6, ncols=1, nrows=1):
             a.grid(True, color="#d0d0d0", linestyle=(0, (3, 3)), linewidth=0.5)
             a.set_axisbelow(True)
     return fig, ax
+
+
+def patch(ax, kind, *args, **kw):
+    """Add a matplotlib patch, such as "Rectangle", and return it."""
+    import matplotlib.patches
+    return ax.add_patch(getattr(matplotlib.patches, kind)(*args, **kw))
 
 
 def markers(i):
@@ -65,6 +70,17 @@ def series(i, points=False):
 def axis_titles(ax, xlabel, ylabel):
     ax.set_xlabel(xlabel)
     ax.set_ylabel(ylabel)
+
+
+def marks(axis, major, minor=None):
+    """Labelled marks at every `major` units (every decade on a log axis), so that the values a question needs can be read."""
+    from matplotlib.ticker import LogLocator, MultipleLocator, NullFormatter
+    if axis.get_scale() == "log":
+        axis.set_major_locator(LogLocator(numticks=20)); axis.set_minor_locator(LogLocator(subs=range(2, 10), numticks=20)); axis.set_minor_formatter(NullFormatter())
+    else:
+        axis.set_major_locator(MultipleLocator(major))
+        if minor:
+            axis.set_minor_locator(MultipleLocator(minor))
 
 
 def _texts(fig):
@@ -122,6 +138,12 @@ def check_figure(fig, kind="graph"):
         for line in ax.lines:
             if line.get_visible():
                 issues += [f"line through text: '{t.get_text()[:20]}'" for t, b in boxes if _line_hits(line, t, b)]
+    for ax in fig.axes:
+        if ax.get_legend():
+            box = ax.get_legend().get_window_extent(renderer)
+            drawn = [(path.transformed(x.get_transform()), x in a.lines and x.get_linestyle() in NONE) for a in fig.axes for x in [*a.lines, *a.collections] for path in (x.get_paths() if x in a.collections else [x.get_path()])]
+            hidden = any(any(box.contains(*v) for v in path.vertices) if points else path.intersects_bbox(box, filled=False) for path, points in drawn)
+            issues += ["legend covers data"] * (hidden or any(p.get_window_extent(renderer).overlaps(box) for p in ax.patches))
     if kind == "graph":
         place = lambda ax: tuple(np.round(ax.get_position().bounds, 3))
         xlabels = {place(ax): ax.get_xlabel() for ax in fig.axes if ax.get_xlabel()}
@@ -144,6 +166,12 @@ def _unclip_edge_markers(ax):
             line.set(clip_on=False, zorder=3)
 
 
+def save_png(im, path, small=1):
+    """Save a greyscale picture for the user, and a copy shrunk by this factor as check_<name> for Claude to look at."""
+    im = im.convert("L"); im.save(path, dpi=(DPI, DPI))
+    im.resize((round(im.width * small), round(im.height * small)), 1).save(os.path.join(os.path.dirname(path), "check_" + os.path.basename(path)))
+
+
 def save(fig, path, caption=None, kind="graph"):
     """Add a bold centred caption below, run the checks, save as 8-bit greyscale PNG. Returns the list of issues."""
     fig.tight_layout(rect=(0, 0.07 if caption else 0, 1, 1))
@@ -152,7 +180,8 @@ def save(fig, path, caption=None, kind="graph"):
     for ax in fig.axes:
         _unclip_edge_markers(ax)
     fig.canvas.draw()
-    Image.fromarray(np.asarray(fig.canvas.buffer_rgba())).convert("L").save(path, dpi=(DPI, DPI))
+    from PIL import Image
+    save_png(Image.fromarray(np.asarray(fig.canvas.buffer_rgba())), path, CHECK_DPI / DPI)
     return check_figure(fig, kind)
 
 

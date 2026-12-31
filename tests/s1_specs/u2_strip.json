@@ -1,5 +1,5 @@
 {
- "format": "KS",
+ "format": "KS", "level": "basic",
  "theme": "technology and human nature",
  "cartoons": [
   {
@@ -49,31 +49,5 @@
   }
  ],
  "questions": [
-  {
-   "stem": "The humour of the strip depends chiefly on",
-   "options": [
-    "the tools meant to save the character's time consuming it instead.",
-    "the character being unable to understand how the new tools work.",
-    "modern apps being too badly made to do what they promise.",
-    "the character working late into the night."
-   ],
-   "answer": "A",
-   "skill": "irony/humour",
-   "explanation": "Each panel adds time-saving technology, and the final panel shows the character still at the desk, now answering to the tools' demands; the question in the last bubble is unknowingly answered by the screen.",
-   "why_wrong": { "B": "literal misreading: the character sets the apps up competently; the problem is their demands, not skill", "C": "too extreme and unsupported: nothing shows the apps are badly made", "D": "detail, not point: working late is the result the joke builds to, not the joke itself" }
-  },
-  {
-   "stem": "The cartoonist's attitude to the character is best described as",
-   "options": [
-    "openly contemptuous.",
-    "gently mocking.",
-    "admiring.",
-    "neutral."
-   ],
-   "answer": "B",
-   "skill": "tone/attitude",
-   "explanation": "The character is shown as ordinary and well-meaning, and the reader is invited to recognise the same habit in themselves: the mockery is affectionate rather than harsh.",
-   "why_wrong": { "A": "too extreme: nothing in the drawing or wording is scornful", "C": "right subject, wrong attitude: the character's choices are the butt of the joke", "D": "a strip built around an ironic reversal is not neutral" }
-  }
- ]
-}
+  {"stem": "The humour of the strip depends chiefly on", "options": ["the tools meant to save the character's time consuming it instead.", "the character being unable to understand how the new tools work.", "modern apps being too badly made to do what they promise.", "the character working late into the night."], "answer": "A", "skill": "irony/humour"},
+  {"stem": "The cartoonist's attitude to the character is best described as", "options": ["openly contemptuous.", "gently mocking.", "admiring.", "neutral."], "answer": "B", "skill": "tone/attitude"}]}

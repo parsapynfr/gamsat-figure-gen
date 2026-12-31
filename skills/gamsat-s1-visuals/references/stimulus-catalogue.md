@@ -13,6 +13,7 @@ Shares are of 22 published ACER Section 1 visuals reviewed for this skill; the w
 | AB | abstract notation or plan system defined in the stimulus | 18 | 6 | floor plans, kinship rules |
 | KS | multi-panel strip | 0 | 6 | good practice, but not seen in the papers reviewed |
 | KP | two cartoons on one theme | 0 | 4 | as KS |
+| TX | prose, poetry or several short extracts, no picture | not a visual | see SKILL.md step 1 | 4–6 questions |
 | IM | artwork, engraving, photograph, instruction sheet | 9 | 6 | historical image with an interpretive question |
 
 If a user wants many strips or paired cartoons, tell them these are rare or absent in the real exam.

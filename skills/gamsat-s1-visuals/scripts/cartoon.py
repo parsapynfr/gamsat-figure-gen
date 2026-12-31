@@ -1,18 +1,10 @@
 """Black-and-white editorial line-art cartoons from a scene spec (format: references/scene-spec.md).
 World coordinates of a panel: x 0–10, y 0–7.5, floor at y = 1."""
-import math, textwrap
-import matplotlib
-import matplotlib.patches as mp
+import math, os, textwrap
 import numpy as np
-from matplotlib.backends.backend_agg import FigureCanvasAgg
-from matplotlib.figure import Figure
-from matplotlib.font_manager import FontProperties
-from matplotlib.text import Text
 from PIL import Image
-from people import ARMS, INK, LETTERS, LOOKS, LW, MOODS, POSES, WEAR, frame, hatch, person, rng, shape, stroke
-
-matplotlib.rcParams["text.parse_math"] = False
-DPI = 200
+from canvas import CAPTION, CHECK_DPI, DPI, INCHES, Canvas, text_width
+from people import ARMS, INK, LW, MOODS, POSES, WEAR, frame, hatch, inside, person, rng, shape, stroke
 
 
 def line(ax, xs, ys, lw=LW, zorder=4, color=INK):
@@ -27,32 +19,21 @@ def rect(ax, x, y, w, h, fill="white", lw=LW, z=2):
     return shape(ax, [(x, y), (x + w, y), (x + w, y + h), (x, y + h)], fill, lw, smooth=False, z=z)
 
 
-def text_size(ax, text, size):
-    """Width and height of lettering in panel units, as it will be drawn."""
-    fig = ax.figure
-    w, h, _ = fig.canvas.get_renderer().get_text_width_height_descent(text, FontProperties(family=LETTERS, weight="bold", size=size), False)
-    unit = ax.get_position().width * fig.bbox.width / 10
-    return w / unit, h / unit
-
-
 def label(ax, x, y, text, size=8):
-    return ax.text(x, y, text, ha="center", va="center", fontsize=size, fontweight="bold", family=LETTERS, zorder=7)
+    return ax.text(x, y, text, size)
 
 
 def fit_text(ax, x, y_top, w, h, text, size=8.5):
     """Wrap and shrink text so it fits a w × h box (panel units) whose top edge is y_top, centred. check() reports text
     that can't fit."""
     while True:
-        chars = max(4, int((w - 0.2) / text_size(ax, "ABCDEFGHIJKLMNOP", size)[0] * 16))
+        chars = max(4, int((w - 0.2) / text_width("ABCDEFGHIJKLMNOP", size) * 16))
         lines = textwrap.wrap(text, chars, break_long_words=False) or [""]
-        fits = 0.053 * size * len(lines) <= h - 0.06 and max(text_size(ax, l, size)[0] for l in lines) <= w - 0.15
+        fits = 0.053 * size * len(lines) <= h - 0.06 and max(text_width(l, size) for l in lines) <= w - 0.15
         if fits or size <= 5:
             break
         size -= 0.5
-    t = label(ax, x, y_top - h / 2 - 0.03, "\n".join(lines), size)
-    t.set_linespacing(0.85)
-    if not fits:
-        t.set_gid("overflow")
+    ax.text(x, y_top - h / 2 - 0.03, "\n".join(lines), size, gid=None if fits else "overflow")
 
 
 def desk(ax, x, y=1, w=2.2, text=None):
@@ -167,10 +148,10 @@ def sign(ax, x, y=4.5, text="", w=None, post=True):
 def window(ax, x, y=3.5, w=1.6, h=1.6, night=False):
     rect(ax, x - w / 2, y, w, h, fill="black" if night else "white")
     if night:
-        circle(ax, x - w / 4, y + h * 0.7, 0.22, fill="white", lw=0.5); ax.add_patch(mp.Circle((x - w / 4 + 0.1, y + h * 0.75), 0.2, fc="black", ec="black", zorder=4))
-        ax.plot([x + w / 4], [y + h * 0.3], marker="*", color="white", ms=4, zorder=5)
+        circle(ax, x - w / 4, y + h * 0.7, 0.22, fill="white", lw=0.5); circle(ax, x - w / 4 + 0.1, y + h * 0.75, 0.2, fill="black", lw=0)
+        ax.fill([(x + w / 4 + r * math.sin(k * math.pi / 5), y + h * 0.3 + r * math.cos(k * math.pi / 5)) for k, r in enumerate((0.09, 0.035) * 5)], "white")
     c = "white" if night else INK
-    ax.plot([x, x], [y, y + h], color=c, lw=1, zorder=5); ax.plot([x - w / 2, x + w / 2], [y + h / 2] * 2, color=c, lw=1, zorder=5)
+    line(ax, [x, x], [y, y + h], 1, 5, c); line(ax, [x - w / 2, x + w / 2], [y + h / 2] * 2, 1, 5, c)
 
 
 def podium(ax, x, y=1, text=None):
@@ -280,7 +261,7 @@ def crowd(ax, x, y=1, n=6, w=4, mood="neutral", facing=None):
 
 
 def arrow(ax, x, y, dx, dy, text=None):
-    ax.annotate("", xy=(x + dx, y + dy), xytext=(x, y), arrowprops=dict(arrowstyle="-|>", lw=1.3, color=INK))
+    line(ax, [x, x + dx], [y, y + dy], 1.3); ax.fill(frame(x + dx, y + dy, 1, turn=math.degrees(math.atan2(dy, dx)))((0, 0), (-0.35, 0.13), (-0.35, -0.13)), INK)
     if text:
         label(ax, x + dx / 2, y + dy / 2 + 0.3, text, 7)
 
@@ -378,7 +359,7 @@ CHOICES = {"person": {"mood": tuple(MOODS), "pose": tuple(POSES), "arm": ARMS, "
 def bubble(ax, head, text, pos=None):
     """Speech bubble with a short tail towards the speaker. pos = (x, y) of its centre (default: above the head)."""
     lines = textwrap.wrap(text.upper(), 17)
-    w = max(text_size(ax, l, 8.5)[0] for l in lines); h = 0.42 * len(lines)
+    w = max(text_width(l, 8.5) for l in lines); h = 0.42 * len(lines)
     rx, ry = w / 2 * 1.12 + 0.28, h / 2 + 0.3
     bx, by = pos or (head[0], head[1] + 0.5 + ry)
     bx, by = min(max(bx, rx + 0.15), 9.85 - rx), min(max(by, ry + 0.15), 7.35 - ry)
@@ -392,25 +373,21 @@ def bubble(ax, head, text, pos=None):
         tip = (ex + (head[0] - ex) * k, ey + (head[1] - ey) * k)
         side = (0.2, 0) if abs(dy) / ry >= abs(dx) / rx else (0, 0.2)
         a, b = (ex - side[0], ey - side[1]), (ex + side[0], ey + side[1])
-        ax.add_patch(mp.Polygon([a, tip, b], closed=True, fc="white", ec="none", lw=0, zorder=7))
+        ax.fill([a, tip, b], "white", 7)
         stroke(ax, [a, tip], 1.2, smooth=False, z=8); stroke(ax, [b, tip], 1.2, smooth=False, z=8)
-    said = ax.text(bx, by, "\n".join(lines), ha="center", va="center", fontsize=8.5, family=LETTERS, fontweight="bold", zorder=9, linespacing=1.0, gid="speech")
+    said = ax.text(bx, by, "\n".join(lines), 8.5, 9, gid="speech")
     said.has_tail = t < 1 and length > 0.25
 
 
 def _layer(ax, base, draw, *args, **kw):
     """Run draw and keep everything it adds in one layer, so a whole element is in front of or behind another."""
-    old = set(ax.get_children())
-    out = draw(ax, *args, **kw)
-    for a in ax.get_children():
-        if a not in old:
-            a.set_zorder(base + a.get_zorder() / 100)
+    first = len(ax.items); out = draw(ax, *args, **kw)
+    for item in ax.items[first:]:
+        item.z = base + item.z / 100
     return out
 
 
 def draw_panel(ax, panel, border=True):
-    ax.set_xticks([]); ax.set_yticks([])
-    ax.set_xlim(0, 10); ax.set_ylim(0, 7.5); ax.set_aspect("equal"); ax.axis("off")
     rng.seed("panel")
     if border:
         _layer(ax, 100, line, [0.05, 9.95, 9.95, 0.05, 0.05], [0.05, 0.05, 7.45, 7.45, 0.05], lw=1.2)
@@ -432,81 +409,63 @@ def draw_panel(ax, panel, border=True):
     for b in panel.get("bubbles", []):
         _layer(ax, 90, bubble, heads[b["speaker"]], b["text"], tuple(b["pos"]) if b.get("pos") else None)
     if panel.get("signature"):
-        ax.text(9.6, 0.35, panel["signature"], ha="right", va="center", fontsize=7, family=LETTERS, fontweight="bold", rotation=8)
+        ax.text(9.6, 0.35, panel["signature"], 7, 95, turn=8, right=True)
 
 
-def new_figure(w, h):
-    fig = Figure(figsize=(w, h), dpi=DPI, facecolor="white")
-    FigureCanvasAgg(fig)
-    return fig
+def save(im, path):
+    """The picture, and a small copy called check_<name>."""
+    im.save(path, dpi=(DPI, DPI)); small = im.resize((im.width * CHECK_DPI // DPI, im.height * CHECK_DPI // DPI), 1)
+    small.save(os.path.join(os.path.dirname(path), "check_" + os.path.basename(path)))
 
 
-def save(fig, path):
-    """Draw, save as greyscale PNG and return the list of issues found by check()."""
-    fig.canvas.draw()
-    Image.fromarray(np.asarray(fig.canvas.buffer_rgba())).convert("L").save(path, dpi=(DPI, DPI))
-    return check(fig)
-
-
-def render(panels, path, caption=None, border=True, panel_w=3.6):
-    """Render one or more panels side by side with an optional italic caption below. Returns issues."""
-    n = len(panels); W = panel_w * n + 0.15 * (n - 1)
-    lines = textwrap.wrap(f"‘{caption}’", int(W * 11.6)) if caption else []
-    cap_h = 0.25 + 0.2 * len(lines) if lines else 0.08
-    H = panel_w * 0.75 + cap_h
-    fig = new_figure(W, H)
+def render(panels, path, caption=None, border=True):
+    """Draw one or more panels side by side with an optional italic caption below. Returns the faults that check() finds."""
+    n = len(panels); wide = INCHES * n + 0.15 * (n - 1); lines = textwrap.wrap("‘" + caption.replace("'", "’") + "’", int(wide * 11.6)) if caption else []
+    below = 0.25 + 0.2 * len(lines) if lines else 0.08; high = INCHES * 0.75
+    im = Image.new("L", (round(wide * DPI), round((high + below) * DPI)), 255); issues = []
     for i, p in enumerate(panels):
-        ax = fig.add_axes([i * (panel_w + 0.15) / W, cap_h / H, panel_w / W, panel_w * 0.75 / H])
-        draw_panel(ax, p, border=border or n > 1)
+        ax = Canvas(); draw_panel(ax, p, border=border or n > 1); issues += check(ax); im.paste(ax.image(), (round(i * (INCHES + 0.15) * DPI), 0))
     if lines:
-        fig.text(0.5, cap_h / H * 0.45, "\n".join(lines), ha="center", va="center", fontsize=10.5, style="italic", family="DejaVu Serif")
-    return save(fig, path)
+        strip = Canvas(wide * 10 / INCHES, below * 10 / INCHES); strip.text(strip.w / 2, strip.h * 0.45, "\n".join(lines), 10.5, fonts=CAPTION); im.paste(strip.image(), (0, round(high * DPI)))
+        issues += check(strip)
+    save(im, path)
+    return issues
 
 
-def _undrawn(fig):
-    """Tick labels that matplotlib creates but does not draw: outside the view range, or on a hidden axis."""
-    out = set()
-    for ax in fig.axes:
-        for axis in (ax.xaxis, ax.yaxis):
-            lo, hi = sorted(axis.get_view_interval())
-            for tick in axis.get_major_ticks() + axis.get_minor_ticks():
-                if not ax.axison or not lo - 1e-9 <= tick.get_loc() <= hi + 1e-9:
-                    out |= {tick.label1, tick.label2}
-    return out
+def _covers(a, b, gap):
+    return min(a[2], b[2]) - max(a[0], b[0]) > gap and min(a[3], b[3]) - max(a[1], b[1]) > gap
 
 
-def _covers(a, b, px):
-    return min(a.x1, b.x1) - max(a.x0, b.x0) > px and min(a.y1, b.y1) - max(a.y0, b.y0) > px
+def _box(item):
+    (x0, y0), (x1, y1) = np.min(item.pts, axis=0), np.max(item.pts, axis=0)
+    return x0, y0, x1, y1
 
 
-def check(fig):
-    """Text must not overlap other text, cover a face or leave the figure; nothing may hide eyes or mouths; bubbles must not
+def check(ax):
+    """Text must not overlap other text, cover a face or leave the picture; nothing may hide eyes or mouths; bubbles must not
     overlap; ≤ 15 words each."""
-    issues = []
-    renderer = fig.canvas.get_renderer()
-    width, height, px = fig.bbox.width, fig.bbox.height, fig.dpi / 50
-    undrawn = _undrawn(fig)
-    texts = [(t, t.get_window_extent(renderer)) for t in fig.findobj(Text) if t.get_visible() and t.get_text().strip() and t not in undrawn]
-    shapes = lambda gid: [p.get_window_extent(renderer) for p in fig.findobj(mp.Patch) if p.get_gid() == gid]
-    heads, bubbles = shapes("head"), shapes("bubble")
-    for i, (t, b) in enumerate(texts):
-        name = t.get_text()[:25].replace("\n", " ")
-        if b.x0 < -px or b.x1 > width + px or b.y0 < -px or b.y1 > height + px:
+    issues, px = [], 0.056; shapes = [i for i in ax.items if not hasattr(i, "text")]
+    texts = [i for i in ax.items if hasattr(i, "text") and i.text.strip()]; heads, bubbles = ([i for i in shapes if i.gid == g] for g in ("head", "bubble"))
+    for i, t in enumerate(texts):
+        name = t.text[:25].replace("\n", " "); b = t.box
+        if b[0] < -px or b[2] > ax.w + px or b[1] < -px or b[3] > ax.h + px:
             issues.append(f"text outside figure: '{name}'")
-        if t.get_gid() == "overflow":
+        if t.gid == "overflow":
             issues.append(f"text too long for its object: '{name}' (shorten it or enlarge the object)")
-        if t.get_gid() == "speech" and len(t.get_text().split()) > 15:
+        if t.gid == "speech" and len(t.text.split()) > 15:
             issues.append(f"bubble longer than 15 words: '{name}'")
         if not getattr(t, "has_tail", True):
             issues.append(f"bubble has no room for a tail: '{name}' (set \"pos\" to one side of the head, or make the person smaller)")
-        if any(_covers(b, h, 2 * px) for h in heads):
+        if any(_covers(b, _box(h), 2 * px) for h in heads):
             issues.append(f"text covers a face: '{name}' (move the object, bubble or person)")
-        issues += [f"overlap: '{name}' / '{t2.get_text()[:25]}'" for t2, b2 in texts[i + 1:] if _covers(b, b2, px)]
-    for head in (p for p in fig.findobj(mp.Patch) if p.get_gid() == "head"):
-        front = [p for p in head.axes.patches if int(p.get_zorder()) > int(head.get_zorder())]
-        if any(p.get_path().contains_point(point, p.get_transform()) for point in head.axes.transData.transform(head.face) for p in front):
+        issues += [f"overlap: '{name}' / '{t2.text[:25]}'" for t2 in texts[i + 1:] if _covers(b, t2.box, px)]
+    for head in heads:
+        x0, y0, x1, y1 = _box(head)
+        if x0 < 0 or x1 > ax.w or y1 > ax.h:
+            issues.append("someone's head is partly outside the picture (move the person towards the middle or make them smaller)")
+        if any(inside(s.pts, *point) for s in shapes if int(s.z) > int(head.z) for point in head.face):
             issues.append("an object, person or bubble hides someone's eyes or mouth (move one of them, or list the person later)")
     for i, b in enumerate(bubbles):
-        if any(_covers(b, other, 4 * px) for other in bubbles[i + 1:]):
+        if any(_covers(_box(b), _box(other), 4 * px) for other in bubbles[i + 1:]):
             issues.append('two speech bubbles overlap (set "pos" on one, or move the speakers apart)')
     return issues

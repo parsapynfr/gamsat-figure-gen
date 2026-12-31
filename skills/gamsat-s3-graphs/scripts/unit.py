@@ -40,6 +40,7 @@ class Unit:
     topic: str
     text: str
     formulas: list = field(default_factory=list)
+    more: str = ""  # text after the formulas
     figures: list = field(default_factory=list)
     tables: list = field(default_factory=list)
     questions: list = field(default_factory=list)
@@ -64,34 +65,36 @@ def fmt_num(v, dp):
     return f"{v:.{dp}f}".replace("-", "–")
 
 
-def _apart(v, opts, dp, gap):
+def _apart(v, opts, dp, gap, space=0):
     """Options too close together can't be told apart by estimating, so v must clear every chosen option."""
-    return all(fmt_num(v, dp) != fmt_num(o, dp) and abs(v - o) >= gap * max(abs(v), abs(o)) for o, _ in opts)
+    return all(fmt_num(v, dp) != fmt_num(o, dp) and abs(v - o) >= max(space, gap * max(abs(v), abs(o))) for o, _ in opts)
 
 
 position = random.Random()  # where the key of a numeric question lands; make_unit seeds it
 
 
-def _slips(stem, correct, dp, unit, top):
+def _slips(stem, correct, dp, unit, top, genetics):
     """Plain slips for a side that has too few believable mistakes: [(value, why)]."""
-    if not unit and re.search("robability|raction of", stem):
+    if genetics and not unit and re.search("robability|raction of", stem):
         ladder = [1 / 4, 1 / 2, 3 / 4, 1 / 8, 3 / 8, 5 / 8, 7 / 8, 1 / 16, 3 / 16, 1 / 32, 3 / 32, 0.0, 1.0]
         return [(v, f"counts too {'few' if v < correct else 'many'} of the possible outcomes") for v in ladder]
     if not unit and dp == 0 and correct <= 12:
         return [(v, f"is {abs(v - correct):g} too {'few' if v < correct else 'many'}") for d in (1, 2, 3) for v in (correct - d, correct + d) if 0 <= v <= (top or v)]
-    names = {0.5: "loses a factor of two", 2: "gains a factor of two", 0.7: "rounds down too far in the working", 1.5: "rounds up too far in the working", 0.25: "loses a factor of two twice", 3: "gains a factor of three"}
+    names = {0.5: "loses a factor of two", 2: "gains a factor of two", 0.7: "rounds down too far in the working", 1.5: "rounds up too far in the working", 0.25: "loses a factor of two twice", 3: "gains a factor of three",
+             4: "gains a factor of two twice", 0.1: "loses a factor of ten", 10: "gains a factor of ten"}
     return [(correct * f, why) for f, why in names.items() if correct * f < (top or (100 if unit == "%" else math.inf))]
 
 
-def numeric_q(stem, correct, wrongs, dp, unit, top=None, gap=0.08, **kw):
+def numeric_q(stem, correct, wrongs, dp, unit, top=None, gap=0.08, space=0, **kw):
     """Four numeric options in ascending order. The key's position is drawn at random first, so that no letter is likelier
     than another; then mistakes are taken from below and above it. wrongs: [(value, why)], best first: give at least three
     on each side where the subject allows it, because plain slips fill any gap. dp = decimal places, or "sci"; top = largest possible value;
-    gap = smallest relative distance between options: use 0.2 when the answer is read from a graph."""
+    gap = smallest relative distance between options, space = smallest distance in the answer's own unit. When the answer is read from a graph,
+    make them more than twice the likely reading error (tests/s3_reading.py works it out)."""
     sides = [], []
-    for v, why in list(wrongs) + _slips(stem, correct, dp, unit, top):
+    for v, why in list(wrongs) + _slips(stem, correct, dp, unit, top, "genetics" in kw.get("topic", "")):
         side = sides[int(v > correct)]
-        if len(side) < 3 and _apart(v, side + [(correct, None)], dp, gap):
+        if len(side) < 3 and _apart(v, side + [(correct, None)], dp, gap, space):
             side.append((v, why))
     below, above = sides
     n = position.choice([n for n in range(4) if n <= len(below) and 3 - n <= len(above)])
@@ -103,15 +106,12 @@ def numeric_q(stem, correct, wrongs, dp, unit, top=None, gap=0.08, **kw):
     return Question(stem, texts, ans, why_wrong=why, key_value=correct, **kw)
 
 
-ROMAN = {"I": 1, "II": 2, "III": 3, "IV": 4}
-
-
-def text_q(rng, stem, correct, wrongs, keep_order=False, sort=None, **kw):
-    """Verbal options; wrongs: [(text, why)]. Shuffled by default; sort='roman' puts I–IV in order; keep_order keeps the given order (caller sets the key)."""
+def text_q(rng, stem, correct, wrongs, sort=None, **kw):
+    """Verbal options, shuffled unless sort='roman' puts I–IV in order; wrongs: [(text, why)]."""
     items = [(correct, None)] + list(wrongs[:3])
     if sort == "roman":
-        items.sort(key=lambda t: ROMAN[t[0]])
-    elif not keep_order:
+        items.sort(key=lambda t: ["I", "II", "III", "IV"].index(t[0]))
+    else:
         rng.shuffle(items)
     ans = LETTERS[[w for _, w in items].index(None)]
     why = {LETTERS[i]: w for i, (_, w) in enumerate(items) if w}
@@ -139,6 +139,8 @@ def write_unit(u, out_dir, first_q=1):
     md = [f"### {head}", "", u.text, ""]
     for f in u.formulas:
         md += [f"> {f}", ""]
+    if u.more:
+        md += [u.more, ""]
     for cap, header, rows, foot in u.tables:
         md += [_table_md(cap, header, rows, foot), ""]
     for fig, cap in u.figures:

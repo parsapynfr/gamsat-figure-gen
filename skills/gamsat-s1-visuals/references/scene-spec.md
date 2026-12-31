@@ -1,6 +1,6 @@
 # Unit spec for `scripts/make_unit.py`
 
-A unit is one JSON file (no comments allowed inside it). Decide the concept and questions first, then express the scene.
+A unit is one JSON file, without comments. Unknown words and impossible values are reported, so choose freely from the lists.
 
 ```json
 {
@@ -16,36 +16,43 @@ A unit is one JSON file (no comments allowed inside it). Decide the concept and 
                  "bubbles": []}]}
   ],
   "questions": [
-    {"stem": "The joke in this cartoon is that", "options": ["…", "…", "…", "…"], "answer": "A", "skill": "irony/humour",
-     "explanation": "why the key is right", "why_wrong": {"B": "literal reading: …", "C": "…", "D": "…"}}
+    {"stem": "The speaker is best described as", "options": ["oblivious.", "hypocritical.", "ruthless.", "anxious."], "answer": "A", "rival": "B",
+     "skill": "tone/attitude", "for_key": "seen: his open smile", "for_rival": "mindfulness workshop is compulsory",
+     "edge": "A hypocrite knows that his words and acts differ, and this face shows no such knowledge.", "flip": "Draw him smug."},
+    {"stem": "The cartoon is mainly a comment on", "options": ["wellbeing imposed as a duty.", "wellbeing used as a disguise.", "the length of working days.", "staff who resist new ideas."], "answer": "A", "rival": "B",
+     "skill": "main point", "for_key": "is compulsory", "for_rival": "from six until midnight",
+     "edge": "The caption announces the compulsion openly, so nothing is being hidden.", "flip": "Have him call the session a gift to the staff."}
   ]
 }
 ```
 
-The script mixes the options, so the letters in the finished unit differ from the ones here. In explanations, name an
-option by its words, never by its letter. Options that are numerals or numbers (`I and IV only`, `12 %`) keep their order:
-for those, write the list so that the key's letter varies from question to question.
+| question key | meaning |
+|---|---|
+| `rival` | letter of the runner-up |
+| `for_key`, `for_rival` | the words in the stimulus that support each, copied exactly (join pieces with `…`). Begin with `seen:` for something in a picture, chart or table |
+| `edge` | one sentence: why the key fits better. Not "the text contradicts it" |
+| `flip` | a small change to the stem or stimulus that would make the runner-up right |
+
+An easy way-in question leaves out `rival`, `for_rival` and `flip`. The script mixes the options, so name them by their words, never by
+letter. Options that are numerals or numbers (`I and IV only`, `12 %`) keep their order: vary the key's letter yourself.
 
 | key | use |
 |---|---|
-| `format` | K1 single panel · KS strip (one cartoon, 2–4 panels) · KP paired (two cartoons) · KT cartoon with passage · SG graph · ST table · CD conceptual diagram · AB abstract system · IM image |
+| `format` | K1 single panel · KS strip (one cartoon, 2–4 panels) · KP paired (two cartoons) · KT cartoon with passage · SG graph · ST table · CD conceptual diagram · AB abstract system · IM image · TX text only |
 | `context` | optional italic line above the stimulus |
-| `passage` | original text, 80–250 words (KT, or rules for AB) |
-| `cartoons` | each has `panels`, and optionally `caption`, `label` ("Cartoon I") and `border` (default true) |
-| `chart` | see below |
+| `level` | `basic` for a warm-up: only the keys up to `skill` are needed |
+| `passage` | the text: 250–450 words for TX, 80–250 for KT, or the rules for AB. `\n\n` between paragraphs or extracts (I, II, III), two spaces and `\n` between lines of verse |
+| `cartoons` | each has `panels`, and optionally `caption`, `label` ("Cartoon I") and `border` |
 | `table` | `{"caption": "Table 1 …", "header": […], "rows": [[…]], "note": "…"}` |
-| `image` | `{"library": "<id>"}` for a bundled real cartoon (ids in `public-domain-sources.md`; fills in `context`, caption and credit, and anything you give yourself wins). For the user's own file: `{"path": "…", "credit": "Artist, Title, Publication, date. Source, identifier. Public domain."}`, plus an optional `caption` |
-
-A unit needs at least one of `cartoons`, `chart`, `table` or `image`.
+| `image` | `{"library": "<id>"}` for a bundled cartoon (context, caption and credit are filled in), or `{"path": "…", "credit": "Artist, Title, Publication, date. Source. Public domain."}` with an optional `caption` |
 
 ## Panel world
 x runs 0–10 left to right, y 0–7.5 upwards, floor at y = 1. A standing adult (`s` 1) is about 3.9 units tall.
-**Fill the frame:** use `s` 1.1–1.25 for one or two main figures, 0.7–0.9 for more, 0.6 for children. Later elements are
-drawn in front, so list a desk after the person behind it. Every element needs `x`.
+**Fill the frame:** `s` 1.1–1.25 for one or two main figures, 0.7–0.9 for more, 0.6 for children. Later elements are in front, so
+list a desk after the person behind it. Every element needs `x`.
 
-A panel takes `elements`, `bubbles`, `signature`, `floor` (default true) and `setting`: `office`, `clinic`, `street`, `home`,
-`classroom`, `stage` or `none` (default). A setting is a thin-lined room with only neutral things in it. Choose one unless
-emptiness is the point. **Add on purpose** anything a question will rest on (a clock, a second cup, a picture).
+A panel takes `elements`, `bubbles`, `signature`, `floor` and `setting`: `office`, `clinic`, `street`, `home`, `classroom`, `stage` or `none`
+(default). A setting holds only neutral things: add on purpose anything that a question rests on (a clock, a second cup).
 
 ### People
 `{"kind": "person", "x": 2.6, "pose": "slump", "mood": "worried", "look": 3, "arm": "head", "s": 1.2}`
@@ -64,43 +71,24 @@ emptiness is the point. **Add on purpose** anything a question will rest on (a c
 stout · 5 curly hair, hooked nose · 6 fair side parting, thin · 7 long dark hair · 8 quiff, striped top · 9 older, fair hair,
 stout. In a strip, give a returning character the same explicit `look` in every panel.
 
-**Check the mood against the key.** A sincere but oblivious speaker is `smile`; `smug` looks knowing and changes the answer.
-`tired` and `surprised` have open mouths, so in a captioned cartoon don't give them to someone who isn't the speaker
-unless they are meant to be trying to talk.
+**Check the mood against the key.** A sincere but oblivious speaker is `smile`; `smug` looks knowing and changes the answer. `tired` and
+`surprised` have open mouths, so they look as if they are speaking.
 
 ### Objects
-| kind | parameters (defaults) | notes |
-|---|---|---|
-| `desk` | `y` 1, `w` 2.2, `text` | text sits on the front; top surface is at y 2.2 |
-| `chair` | `facing` | pair with a seated person at the same x |
-| `door` | `text` (door sign) | |
-| `sign` | `y` 4.5, `text`, `w`, `post` true | |
-| `window` | `y` 3.5, `w`, `h`, `night` false | night = black pane with moon |
-| `podium` | `text` | always in front; put the speaker at the same x with `y0` about 1.5 |
-| `ladder` | `h` 4.5 | success, hierarchy |
-| `scales` | `tilt` 0.3 (+ = left heavier), `left`, `right` labels | justice, trade-offs |
-| `money_bag` | `y`, `text` "$" | |
-| `globe` | `y` 3, `r` | the world, environment |
-| `screen` | `y` 2.2, `w`, `h`, `text`, `stand` | TV, laptop, phone (small w and h) |
-| `building` | `w`, `h`, `text`, `columns` | columns = court, parliament, museum |
-| `tree`, `plant`, `bed`, `cliff` | `cliff` takes `side` | |
-| `box` | `y`, `w`, `h`, `text` | any labelled object |
-| `newspaper` | `y`, `text` (headline) | |
-| `crowd` | `n` 6, `w` 4, `mood` (any mood, or happy), `facing` (towards the middle) | the public, staff, voters: varied people in two rows |
-| `clock` | `y` 5.6, `time` "10:10", `r` | |
-| `picture` | `y` 4.6, `w`, `h`, `subject` landscape/portrait/blank | |
-| `papers`, `cup` | `y` 2.3 | sit on a desk |
-| `bag`, `lamp`, `eye_chart` | | |
-| `sofa` | `w` 3.4 | list it before the person sitting on it |
-| `dog` | `facing` | |
-| `arrow` | `y`, `dx`, `dy`, `text` | all required except `text` |
+`kind` (its parameters; `y` is the height, `w` and `h` the size, and all are optional):
+- `desk` (`w` 2.2, `text` on the front; its top is at y 2.2), with `papers` and `cup` (`y` 2.3) on it; `podium` (`text`): speaker at the same x, `y0` about 1.5
+- `chair` (`facing`), `sofa` (`w` 3.4), `bed`: list before the person sitting there, at the same x
+- `sign` (`text`, `y`, `w`, `post`), `door` (`text`), `box` (`text`, `y`, `w`, `h`: any labelled object), `newspaper` (`text`, `y`), `money_bag` (`text`, `y`)
+- `window` (`y`, `w`, `h`, `night`), `picture` (`y`, `w`, `h`, `subject` landscape/portrait/blank), `clock` (`time` "10:10", `y`, `r`), `lamp`, `plant`, `eye_chart`
+- `screen` (`text`, `y`, `w`, `h`, `stand`): television, laptop or phone; `building` (`text`, `w`, `h`, `columns` for a court or museum)
+- `scales` (`left`, `right`, `tilt` 0.3, where + means that the left is heavier), `ladder` (`h`), `globe` (`y`, `r`), `cliff` (`side`), `tree`, `bag`, `dog` (`facing`)
+- `crowd` (`n` 6, `w` 4, `mood` as above or happy, `facing`): the public, staff or voters in two rows
+- `arrow` (`y`, `dx`, `dy` required, `text`)
 
-## Bubbles and captions
-- `{"speaker": 0, "text": "…", "pos": [5, 6]}`: `speaker` counts the `person` elements from 0; `pos` is the bubble's centre
-  and defaults to just above the speaker's head. At most 15 words, set in capitals automatically.
-- Prefer one caption (quotation marks are added) **or** 1–2 bubbles, not both.
-- The tail is short and points at the speaker, so keep the bubble within about 2 units of the head.
-- Two speakers need about 4 units between them, or different `pos` heights.
+## Bubbles
+`{"speaker": 0, "text": "…", "pos": [5, 6]}`: `speaker` counts the people from 0; `pos` is the bubble's centre, within 2 units of the
+head (default: just above it). Use one caption (quotation marks are added) **or** 1–2 bubbles. Two speakers need about 4
+units between them, or different heights.
 
 ## Charts
 ```json

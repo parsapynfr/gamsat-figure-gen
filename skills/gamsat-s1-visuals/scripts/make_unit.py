@@ -1,30 +1,29 @@
 """Build a GAMSAT Section 1 visual unit from a JSON spec (see references/scene-spec.md).
 
-    python make_unit.py spec.json --out out/u1 [--first-q 1]
+    python make_unit.py spec.json --out work/u1 --show outputs/u1 [--first-q 1]
 
-Writes the figure PNG(s), unit.md (context, passage, stimulus, questions — no answers), answers.md (key, why the key
-is right, why each distractor fails, skill tags) and unit.json. Then run selfcheck.py on the folder.
+Writes the figure PNG(s), unit.md (context, passage, stimulus, questions — no answers), answers.md (key, runner-up and what
+tips it, skill tags) and unit.json to --out, then runs selfcheck.py. If the unit passes, it prints the finished questions and
+copies only unit.md and the figures to --show, so the answers stay hidden until the reveal.
 """
-import argparse, inspect, json, os, random, re, sys, textwrap
+import argparse, inspect, json, os, random, re, shutil, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import matplotlib
-import numpy as np
-from PIL import Image
-from cartoon import CHOICES, OBJECTS, SETTINGS, new_figure, person, render, save
+from selfcheck import ORDERED, check
 
 FORMATS = {"K1": "single-panel cartoon", "KS": "multi-panel strip", "KP": "paired cartoons", "KT": "cartoon with passage",
-           "SG": "social-science graph", "ST": "social-science table", "CD": "conceptual diagram", "AB": "abstract system", "IM": "public-domain image"}
+           "SG": "social-science graph", "ST": "social-science table", "CD": "conceptual diagram", "AB": "abstract system", "IM": "public-domain image", "TX": "text"}
 LIBRARY = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "library")
-QUESTION_KEYS = ("stem", "options", "answer", "skill", "explanation", "why_wrong")
-# options that keep the order they were written in: "I and IV only", "Quadrant II", "12 %"
-ORDERED = re.compile(r"(?:(?:Cartoon|Quadrant|Panel) )?[IV]+(?:$|[.,]| only| and | or )|[£$€–-]?\d")
+QUESTION_KEYS = ("stem", "options", "answer", "skill")
+EXAM_KEYS, RIVAL_KEYS = ("for_key", "edge"), ("rival", "for_rival", "flip")
+# what may be written in each part of a spec, so that a misspelled key is reported and not ignored
+ALLOWED = {"spec": ("format", "theme", "context", "level", "passage", "cartoons", "chart", "table", "image", "questions"), "question": (*QUESTION_KEYS, *EXAM_KEYS, *RIVAL_KEYS),
+           "cartoon": ("panels", "caption", "label", "border"), "panel": ("setting", "elements", "bubbles", "signature", "floor"), "bubble": ("speaker", "text", "pos"),
+           "chart": ("kind", "caption", "categories", "series", "ylabel", "xlabel", "axes"), "table": ("caption", "header", "rows", "note"), "image": ("library", "path", "credit", "caption", "context")}
+NUMBERS = {"x": (0, 10), "y": (0, 7.5), "y0": (0, 7.5), **dict.fromkeys(("s", "w", "h", "r", "n", "dx", "dy", "tilt"), (-10, 10))}  # panel units
 # an explanation that names an option by letter, which would be wrong once the options are mixed
 LETTER = re.compile(r"\b(?i:options?|answers?|choices?|distractors?|unlike|than|both|and|or) \(?[A-D]\b|\([A-D]\)|(?:^|[.;:] )[B-D] ", re.M)
 CHART_KEYS = {"bar": ("caption", "categories", "series", "ylabel"), "dotplot": ("caption", "categories", "series", "xlabel"),
               "radar": ("caption", "categories", "series"), "quadrant": ("caption", "axes")}
-DASHES = ["-", (0, (6, 3)), (0, (1, 2)), (0, (6, 2, 1, 2))]
-FILLS = [("black", None), ("white", None), ("#999999", "///"), ("#d9d9d9", "...")]
-POINTS = [("o", "black"), ("o", "white"), ("s", "black"), ("s", "white")]
 
 
 def library():
@@ -37,22 +36,46 @@ def _missing(where, d, keys):
     return [f"{where}: missing \"{k}\"" for k in keys if not d.get(k)]
 
 
+def _unknown(where, part, d):
+    return [f"{where}: unknown key {k!r} (use {', '.join(ALLOWED[part])})" for k in d if k not in ALLOWED[part]]
+
+
+def _number(v):
+    return isinstance(v, (int, float)) and not isinstance(v, bool)
+
+
 def problems(spec):
     """Everything in the spec that would stop it rendering, so it can be fixed in one pass."""
-    out = _missing("spec", spec, ["format", "questions"])
-    if not any(spec.get(k) for k in ("cartoons", "chart", "table", "image")):
-        out.append("spec: needs cartoons, chart, table or image")
+    try:
+        return _problems(spec)
+    except (AttributeError, IndexError, KeyError, TypeError, ValueError) as e:
+        return [f"spec: something has the wrong shape, such as text where a list belongs ({e}); compare it with references/scene-spec.md"]
+
+
+def _problems(spec):
+    out = _missing("spec", spec, ["format", "questions"]) + _unknown("spec", "spec", spec)
+    if spec.get("format") and spec["format"] not in FORMATS:
+        out.append(f"spec: format must be one of {', '.join(FORMATS)}")
+    if not any(spec.get(k) for k in ("cartoons", "chart", "table", "image")) and not (spec.get("format") == "TX" and spec.get("passage")):
+        out.append("spec: needs cartoons, chart, table or image, or format TX with a passage")
+    exam = spec.get("level", "exam") == "exam"
+    if spec.get("level", "exam") not in ("exam", "basic"):
+        out.append("spec: level must be exam or basic")
     for i, q in enumerate(spec.get("questions", []), 1):
-        faults = _missing(f"question {i}", q, QUESTION_KEYS)
-        if not faults:
-            if len(q["options"]) != 4 or q["answer"] not in list("ABCD") or set(q["why_wrong"]) != set("ABCD") - {q["answer"]}:
-                faults.append(f"question {i}: needs 4 options, an answer A-D, and why_wrong for exactly the other three letters")
-            if any(LETTER.search(t) for t in [q["explanation"], *q["why_wrong"].values()]):
-                faults.append(f"question {i}: name options by their words, not their letters, in the explanations (the options get mixed)")
-        out += faults
+        where = f"question {i}"
+        out += _missing(where, q, QUESTION_KEYS + (EXAM_KEYS if exam else ()) + (RIVAL_KEYS if exam and any(q.get(k) for k in RIVAL_KEYS) else ())) + _unknown(where, "question", q)
+        if q.get("options") and (not isinstance(q["options"], list) or len(q["options"]) != 4 or not all(isinstance(o, str) for o in q["options"])):
+            out.append(f"{where}: options must be a list of 4 texts")
+        if q.get("answer") and q["answer"] not in list("ABCD") or q.get("rival") and q["rival"] not in set("ABCD") - {q.get("answer")}:
+            out.append(f"{where}: answer and rival must be two different letters A-D")
+        if any(LETTER.search(q.get(k, "")) for k in ("edge", "flip")):
+            out.append(f"{where}: name options by their words, not their letters, in edge and flip (the options get mixed)")
+    if spec.get("cartoons"):
+        from cartoon import CHOICES, OBJECTS, SETTINGS, person
     for i, c in enumerate(spec.get("cartoons", []), 1):
         for j, panel in enumerate(c.get("panels", []), 1):
             where, people = f"cartoon {i} panel {j}", 0
+            out += _unknown(where, "panel", panel)
             if panel.get("setting", "none") not in SETTINGS:
                 out.append(f"{where}: unknown setting {panel['setting']!r} (use {', '.join(SETTINGS)})")
             for el in panel.get("elements", []):
@@ -69,17 +92,21 @@ def problems(spec):
                 for k, allowed in CHOICES.get(kind, {}).items():
                     values = el.get(k) or []
                     out += [f"{where}: unknown {k} {v!r} for {kind} (use {', '.join(allowed)})" for v in (values if isinstance(values, (list, tuple)) else [values]) if v not in allowed]
+                for k, (low, high) in NUMBERS.items():
+                    if k in el and (not _number(el[k]) or not low <= el[k] <= high):
+                        out.append(f"{where}: {kind} {k} must be a number from {low} to {high}, not {el[k]!r}")
                 if type(el.get("look", 0)) is not int:
                     out.append(f"{where}: look must be a whole number, not {el['look']!r}")
                 if kind == "clock" and not re.fullmatch(r"\d{1,2}:[0-5]\d", str(el.get("time", "10:10"))):
                     out.append(f"{where}: clock time must look like \"17:45\", not {el['time']!r}")
             for b in panel.get("bubbles", []):
-                out += _missing(f"{where} bubble", b, ["text"])
+                out += _missing(f"{where} bubble", b, ["text"]) + _unknown(f"{where} bubble", "bubble", b)
                 if b.get("speaker") not in range(people):
                     out.append(f"{where} bubble: speaker {b.get('speaker')!r} is not one of the {people} person element(s), counted from 0")
-        out += _missing(f"cartoon {i}", c, ["panels"])
+        out += _missing(f"cartoon {i}", c, ["panels"]) + _unknown(f"cartoon {i}", "cartoon", c)
     chart = spec.get("chart")
     if chart:
+        out += _unknown("chart", "chart", chart)
         if chart.get("kind") not in CHART_KEYS:
             out.append(f"chart: kind must be one of {', '.join(CHART_KEYS)}")
         else:
@@ -89,9 +116,12 @@ def problems(spec):
             if len(chart.get("series", {})) > 4:
                 out.append("chart: at most 4 series")
             out += [f"chart: series {n!r} needs one value per category" for n, v in chart.get("series", {}).items() if len(v) != len(chart.get("categories", []))]
+            out += [f"chart: series {n!r} must hold plain numbers, not {x!r}" for n, v in chart.get("series", {}).items() for x in v if not _number(x)]
     if spec.get("table"):
-        out += _missing("table", spec["table"], ["caption", "header", "rows"])
+        out += _missing("table", spec["table"], ["caption", "header", "rows"]) + _unknown("table", "table", spec["table"])
+        out += [f"table: row {r} needs {len(spec['table']['header'])} cells" for r, row in enumerate(spec["table"].get("rows", []), 1) if spec["table"].get("header") and len(row) != len(spec["table"]["header"])]
     image = spec.get("image")
+    out += _unknown("image", "image", image or {})
     if image and "library" in image:
         if image["library"] not in library():
             out.append(f"image: unknown library id {image['library']!r} (use {', '.join(library())})")
@@ -100,76 +130,11 @@ def problems(spec):
     return out
 
 
-def _radar(spec):
-    fig = new_figure(4.4, 3.6); ax = fig.add_subplot(polar=True)
-    angles = np.linspace(0, 2 * np.pi, len(spec["categories"]), endpoint=False).tolist()
-    for (name, values), dash in zip(spec["series"].items(), DASHES):
-        ax.plot(angles + angles[:1], values + values[:1], color="black", lw=1.1, ls=dash, label=name)
-    ax.set_xticks(angles, [textwrap.fill(c, 12, break_long_words=False) for c in spec["categories"]], fontsize=8); ax.tick_params(axis="x", pad=3)
-    for text, angle in zip(ax.get_xticklabels(), angles):
-        side = np.cos(angle)
-        text.set(ha="left" if side > 0.1 else "right" if side < -0.1 else "center")
-    ax.set_yticklabels([]); ax.grid(color="#bbbbbb", lw=0.5)
-    ax.legend(loc="lower center", bbox_to_anchor=(0.5, -0.32), ncol=2, fontsize=8, frameon=False)
-    return fig
-
-
-def _quadrant(spec):
-    fig = new_figure(3.8, 3.4); ax = fig.add_subplot(); ax.axis("off")
-    for a, b in (((1, 0), (-1, 0)), ((0, 1), (0, -1))):
-        ax.annotate("", a, b, arrowprops=dict(arrowstyle="<|-|>", lw=1))
-    left, right, bottom, top = spec["axes"]
-    wrap = lambda s: textwrap.fill(s, 14, break_long_words=False)
-    ax.text(1.05, 0, wrap(right), ha="left", va="center", fontsize=8); ax.text(-1.05, 0, wrap(left), ha="right", va="center", fontsize=8)
-    ax.text(0, 1.05, top, ha="center", va="bottom", fontsize=8); ax.text(0, -1.05, bottom, ha="center", va="top", fontsize=8)
-    for name, x, y in (("I", -0.5, 0.5), ("II", 0.5, 0.5), ("III", -0.5, -0.5), ("IV", 0.5, -0.5)):
-        ax.text(x, y, name, ha="center", va="center", fontsize=10)
-    ax.set_xlim(-2.1, 2.1); ax.set_ylim(-1.25, 1.25)
-    return fig
-
-
-def _bar(spec):
-    fig = new_figure(3.8, 2.8); ax = fig.add_subplot(); cats, series = spec["categories"], spec["series"]
-    width = 0.8 / len(series); x = np.arange(len(cats))
-    for i, ((name, values), (fill, hatch)) in enumerate(zip(series.items(), FILLS)):
-        ax.bar(x + (i - (len(series) - 1) / 2) * width, values, width, color=fill, edgecolor="black", lw=0.6, label=name, hatch=hatch)
-    ax.set_xticks(x, [textwrap.fill(c, max(6, 52 // len(cats)), break_long_words=False) for c in cats], fontsize=8)
-    ax.set_ylabel(spec["ylabel"])
-    ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1), ncol=2 if len(series) > 2 else len(series), fontsize=8, frameon=False)
-    return fig
-
-
-def _dotplot(spec):
-    fig = new_figure(3.8, 2.8); ax = fig.add_subplot(); cats, series = spec["categories"], spec["series"]
-    y = np.arange(len(cats))[::-1]
-    values = np.array(list(series.values()), float)
-    ax.hlines(y, values.min(axis=0), values.max(axis=0), color="black", lw=0.6, ls=":")
-    for name, row, (shape, fill) in zip(series, values, POINTS):
-        ax.plot(row, y, shape, ms=5, mfc=fill, mec="black", label=name)
-    ax.set_yticks(y, [textwrap.fill(c, 20) for c in cats], fontsize=8)
-    ax.set_xlabel(spec["xlabel"])
-    ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1), ncol=2 if len(series) > 2 else len(series), fontsize=8, frameon=False)
-    return fig
-
-
-CHARTS = {"bar": _bar, "dotplot": _dotplot, "radar": _radar, "quadrant": _quadrant}
-
-
-def chart(spec, path):
-    """S1 chart in print style with its titled caption above."""
-    matplotlib.rcParams.update({"font.family": "serif", "font.serif": ["DejaVu Serif", "Times New Roman"], "font.size": 9,
-                                "axes.linewidth": 0.6, "axes.spines.top": False, "axes.spines.right": False})
-    fig = CHARTS[spec["kind"]](spec)
-    caption = textwrap.wrap(spec["caption"], 44)
-    fig.tight_layout(rect=(0, 0, 1, 0.97 - 0.055 * len(caption)))
-    fig.text(0.5, 0.985, "\n".join(caption), ha="center", va="top", fontsize=9.5, fontweight="bold")
-    return save(fig, path)
-
-
 def table_md(t):
     line = lambda cells: "| " + " | ".join(str(c).replace("|", "\\|") for c in cells) + " |"
     out = [f"**{t['caption']}**", "", line(t["header"]), "|" + "---|" * len(t["header"]), *map(line, t["rows"])]
-    return "\n".join(out + (["", f"*{t['note']}*"] if t.get("note") else []))
+    note = t.get("note", "").replace("*", "\\*")  # a footnote that begins with its own * is still in italics
+    return "\n".join(out + (["", f"*{note}*"] if note else []))
 
 
 def _write(out, name, text):
@@ -184,8 +149,7 @@ def mixed(q):
         return q
     order = random.Random("|".join([q["stem"], *q["options"]])).sample("ABCD", 4)
     new = dict(zip(order, "ABCD"))
-    return {**q, "options": [q["options"]["ABCD".index(old)] for old in order], "answer": new[q["answer"]],
-            "why_wrong": {new[old]: why for old, why in q["why_wrong"].items()}}
+    return {**q, "options": [q["options"]["ABCD".index(old)] for old in order], **{k: new[q[k]] for k in ("answer", "rival") if q.get(k)}}
 
 
 def build(spec, out, first_q=1):
@@ -199,14 +163,18 @@ def build(spec, out, first_q=1):
         image = {"path": os.path.join(LIBRARY, entry["file"]), "credit": entry["credit"], "caption": entry["caption"]}
         spec = {"context": entry["context"], **spec, "image": {**image, **spec["image"]}}
     issues, figures = [], []
+    if spec.get("cartoons"):
+        from cartoon import render
     for i, c in enumerate(spec.get("cartoons", []), 1):
         name = f"cartoon{i}.png"
         issues += render(c["panels"], os.path.join(out, name), c.get("caption"), border=c.get("border", True))
         figures += [(name, c.get("label", ""))]
     if spec.get("chart"):
+        from charts import chart
         issues += chart(spec["chart"], os.path.join(out, "figure1.png"))
         figures += [("figure1.png", "")]
     if spec.get("image"):
+        from PIL import Image
         with Image.open(spec["image"]["path"]) as im:
             im = im.convert("L")
             im.thumbnail((1600, 1600))
@@ -228,24 +196,46 @@ def build(spec, out, first_q=1):
     ans = [f"## Answers – {spec.get('theme', '')} ({FORMATS.get(spec['format'], spec['format'])})", ""]
     for n, q in questions:
         md += [f"**{n}.** {q['stem']}", "", *(f"**{L}** {o}  " for L, o in zip("ABCD", q["options"])), ""]
-        ans += [f"**{n}. {q['answer']}** — *skill:* {q['skill']}", "", q["explanation"], ""]
-        ans += [*(f"- {L} ✗ {w}" for L, w in sorted(q["why_wrong"].items())), ""]
+        ans += [f"**{n}. {q['answer']}** — *skill:* {q['skill']}" + (f" · *runner-up:* {q['rival']}" if q.get("rival") else ""), ""]
+        ans += [f"- {name}: {q[k]}" for k, name in (("for_key", "for the key"), ("for_rival", "for the runner-up"), ("edge", "what tips it"), ("flip", "what would flip it")) if q.get(k)] + [""]
     _write(out, "unit.md", "\n".join(md))
     _write(out, "answers.md", "\n".join(ans))
     _write(out, "unit.json", json.dumps({**spec, "render_issues": issues, "figures": [n for n, _ in figures]}, ensure_ascii=False))
     return issues
 
 
-if __name__ == "__main__":
-    sys.stdout.reconfigure(encoding="utf-8")
+def show(out, dest, figures):
+    """Copy what the user may see. answers.md and unit.json hold the key, so they are never copied."""
+    os.makedirs(dest, exist_ok=True)
+    for name in ["unit.md", *figures]:
+        shutil.copy2(os.path.join(out, name), dest)
+
+
+def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("spec")
     ap.add_argument("--out", default="gamsat_s1_out")
+    ap.add_argument("--show")
     ap.add_argument("--first-q", type=int, default=1)
     a = ap.parse_args()
+    if a.show and os.path.abspath(a.out).startswith(os.path.join(os.path.abspath(a.show), "")) or a.show and os.path.abspath(a.out) == os.path.abspath(a.show):
+        sys.exit("--out holds the answers, so it must not be --show or a folder inside it")
     with open(a.spec, encoding="utf-8") as f:
         try:
             spec = json.load(f)
         except json.JSONDecodeError as e:
             sys.exit(f"{a.spec} is not valid JSON: {e}")
-    print(a.out, "render issues:", build(spec, a.out, a.first_q) or "none")
+    build(spec, a.out, a.first_q)
+    u, fails = check(a.out)
+    if fails:
+        sys.exit("\n   ✗ ".join([f"{a.out} FAIL: nothing shown", *fails]))
+    if a.show:
+        show(a.out, a.show, u["figures"])
+    with open(os.path.join(a.out, "unit.md"), encoding="utf-8") as f:
+        md = f.read()
+    print(f"{a.out} PASS\n\n{md[md.index('**' + str(a.first_q) + '.**'):]}")
+
+
+if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8"); sys.stderr.reconfigure(encoding="utf-8")
+    main()

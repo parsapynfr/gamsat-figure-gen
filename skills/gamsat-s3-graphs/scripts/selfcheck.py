@@ -1,13 +1,10 @@
-"""Automatic checks for generated Section 3 units. Usage: python selfcheck.py <unit_dir or set_dir> [...]
-Exit code 1 if anything fails. Checks: figures exist, greyscale, sane aspect, not blank; render checks (axis titles with
+"""Automatic checks for Section 3 units, run by make_unit.py: figures exist, greyscale, sane aspect, not blank; render checks (axis titles with
 units, no overlapping/out-of-bounds text, fonts ≥ 7 pt) passed; 2–5 questions; four distinct options, the right one not clearly the longest; key, tags, working,
 shortcut and distractor reasons present; and every `recompute` expression, evaluated on the saved raw data, gives the key.
 `recompute` is run as Python code, so only check units this skill made, never a unit.json from someone else.
-A pass prints no key values, because command output is visible to the user in claude.ai.
 """
-import collections, json, math, os, re, sys
+import json, math, os, re
 import numpy as np
-from PIL import Image
 from unit import LETTERS, SKILLS
 
 PLAIN = str.maketrans("⁰¹²³⁴⁵⁶⁷⁸⁹⁻–", "0123456789--")
@@ -22,6 +19,7 @@ def check_figure(path):
     name = os.path.basename(path)
     if not os.path.exists(path):
         return [f"missing figure {name}"]
+    from PIL import Image
     with Image.open(path) as im:
         grey, (w, h), pixels = im.mode == "L", im.size, np.asarray(im)
     fails = [] if grey else [f"{name} not greyscale"]
@@ -77,36 +75,3 @@ def check_unit(d):
             if error:
                 fails.append(f"Q{i} {error}")
     return u, fails, verified
-
-
-def expand(paths):
-    """Replace each set folder by the unit folders inside it."""
-    is_unit = lambda d: os.path.exists(os.path.join(d, "unit.json"))
-    out = []
-    for p in paths:
-        found = [p] if is_unit(p) else sorted(filter(is_unit, (os.path.join(p, x) for x in os.listdir(p)))) if os.path.isdir(p) else []
-        if not found:
-            sys.exit(f"selfcheck.py: no unit.json in {p}")
-        out += found
-    return out
-
-
-def main(paths):
-    bad, skills, topics = 0, collections.Counter(), collections.Counter()
-    dirs = expand(paths)
-    for d in dirs:
-        u, fails, verified = check_unit(d)
-        skills.update(q["skill"] for q in u["questions"])
-        topics.update(q["topic"].split(" –")[0] for q in u["questions"])
-        print(f"== {d} [{u['type']}]  {'FAIL' if fails else 'PASS'}  ({verified} of {len(u['questions'])} keys recomputed from raw data)")
-        for f in fails:
-            print("   ✗", f)
-        bad += bool(fails)
-    if len(dirs) > 1:
-        print("skill mix:", dict(skills), "\ntopic mix:", dict(topics))
-    return int(bad > 0)
-
-
-if __name__ == "__main__":
-    sys.stdout.reconfigure(encoding="utf-8")
-    sys.exit(main(sys.argv[1:]) if sys.argv[1:] else __doc__)
